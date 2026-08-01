@@ -1845,8 +1845,9 @@
 
 <body>
 
-  <div id="demoBanner" style="display:none; background:#fff4d6; color:#8a6d1a; border-bottom:2px solid #f2d675; text-align:center; padding:8px 14px; font-size:14px; line-height:1.5;">
-    지금은 체험 모드예요. 활동 기록은 이 기기에만 잠시 저장돼요. 선생님이 구글 시트를 연결하면 우리 반 기록으로 저장됩니다.
+  <div id="demoBanner" style="display:none; position:fixed; left:50%; transform:translateX(-50%); bottom:16px; z-index:9999; max-width:calc(100% - 32px); width:340px; background:#fff4d6; color:#8a6d1a; border:1px solid #f2d675; border-radius:12px; box-shadow:0 6px 20px rgba(0,0,0,0.15); padding:12px 14px; font-size:13px; line-height:1.5; align-items:flex-start; gap:10px;">
+    <span style="flex:1;">지금은 체험 모드예요. 활동 기록은 이 기기에만 잠시 저장돼요. 선생님이 시트를 연결하면 우리 반 기록으로 저장됩니다.</span>
+    <button onclick="document.getElementById('demoBanner').style.display='none'" style="flex-shrink:0; background:none; border:none; color:#8a6d1a; font-size:18px; line-height:1; cursor:pointer; padding:0 2px;">×</button>
   </div>
 
   <div class="loading-overlay" id="loading">
@@ -2992,7 +2993,7 @@
       var banner = document.getElementById('demoBanner');
       var connectArea = document.getElementById('connectArea');
 
-      if (mode === 'demo' && banner) banner.style.display = 'block';   // 체험 모드에만 배너 표시
+      if (mode === 'demo' && banner) banner.style.display = 'flex';   // 체험 모드에만 배너 표시
 
       // 학생 공유 링크(#c=)로 들어온 화면에는 선생님 진입점을 감춘다
       if (linkMode) {
