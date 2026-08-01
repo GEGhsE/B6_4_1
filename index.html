@@ -1,0 +1,4149 @@
+<!DOCTYPE html>
+<!--
+  © 2026 GEG 화성(깊이 e끌림). All rights reserved.
+  본 저작물은 「저작권법」에 따라 보호받으며, 저작권자의 허락 없는 복제·배포·수정을 금합니다.
+  문의: bacusiki777@gmail.com, for2102@jimj.kr
+  BUILD: GEGHS-DEEPE-2026
+-->
+<html lang="ko">
+
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>우리반 성장 나침반</title>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1f8fd6;
+      --primary-hover: #1574b3;
+      --primary-soft: #e2f3fc;
+      --bg: #eaf7ff;
+      --card-bg: #ffffff;
+      --text-main: #173049;
+      --text-sub: #5b7892;
+      --accent: #ff8a5c;
+      --treasure: #f6b91a;
+      --treasure-deep: #d68e00;
+      --mint: #2bb6a6;
+      --success: #19b36b;
+      --shadow: 0 18px 40px -12px rgba(20, 70, 110, 0.30), 0 6px 14px -6px rgba(20, 70, 110, 0.18);
+      --radius: 26px;
+
+      /* 기기 크기에 따라 부드럽게 커지는 글자 스케일 (fluid type)
+         마스터프롬프트 기준: 본문 22px 안팎 이상, 스크롤 없애려고 글씨 줄이지 않기 */
+      --fs-base: clamp(18px, 2.6vw, 23px);
+      --fs-h1: clamp(30px, 6.8vw, 48px);
+      --fs-h2: clamp(24px, 4.8vw, 34px);
+      --fs-lead: clamp(17px, 2.6vw, 21px);
+      --fs-label: clamp(17px, 2.4vw, 20px);
+      --fs-btn: clamp(19px, 3vw, 24px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      /* 기본 글씨체: 주아체(Jua). 손글씨체·필기체는 사용하지 않는다.
+         숫자·표 등에는 깔끔한 고딕(Pretendard, Noto Sans KR)이 자연스럽게 보완된다. */
+      font-family: "Jua", "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
+    }
+
+    body {
+      background:
+        radial-gradient(900px 460px at 50% -12%, #fff3c9 0%, rgba(255,243,201,0) 48%),
+        radial-gradient(1000px 700px at 88% 6%, #d9f3ff 0%, rgba(217,243,255,0) 55%),
+        linear-gradient(180deg, #eaf8ff 0%, #d4eefe 42%, #c4ece6 78%, #b7e6dd 100%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      font-size: var(--fs-base);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* 떠다니는 구름 (항해 분위기) */
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(10px);
+      opacity: 0.85;
+      z-index: 0;
+      pointer-events: none;
+    }
+    body::before {
+      width: clamp(140px, 24vw, 260px);
+      height: clamp(70px, 12vw, 130px);
+      left: -30px; top: 10%;
+      background: radial-gradient(60% 100% at 50% 60%, #ffffff 0%, rgba(255,255,255,0) 72%);
+      animation: floaty 14s ease-in-out infinite;
+    }
+    body::after {
+      width: clamp(170px, 30vw, 320px);
+      height: clamp(80px, 14vw, 150px);
+      right: -50px; top: 26%;
+      background: radial-gradient(60% 100% at 50% 60%, #ffffff 0%, rgba(255,255,255,0) 72%);
+      animation: floaty 18s ease-in-out infinite reverse;
+    }
+    @keyframes floaty {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(30px); }
+    }
+
+    #app {
+      width: 100%;
+      max-width: 1200px;
+      padding: clamp(16px, 3vw, 32px);
+      margin: 0 auto;
+      animation: fadeIn 0.5s ease-out;
+      position: relative;
+      z-index: 1;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: clamp(22px, 4vw, 44px);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(31, 143, 214, 0.12);
+      position: relative;
+      z-index: 10;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: clamp(24px, 4vw, 36px);
+    }
+
+    .header h1 {
+      font-size: var(--fs-h1);
+      font-weight: 900;
+      color: var(--primary);
+      margin-bottom: 10px;
+      letter-spacing: -1px;
+      line-height: 1.15;
+    }
+
+    .header p {
+      color: var(--text-sub);
+      font-size: var(--fs-lead);
+      font-weight: 600;
+    }
+
+    .input-group {
+      margin-bottom: clamp(18px, 3vw, 24px);
+    }
+
+    .input-group label {
+      display: block;
+      font-size: var(--fs-label);
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: var(--text-main);
+    }
+
+    .input-group input,
+    .input-group select {
+      width: 100%;
+      padding: clamp(14px, 2.4vw, 20px) clamp(16px, 2.6vw, 22px);
+      border-radius: 16px;
+      border: 2px solid #e6e8f5;
+      background: #fafbff;
+      font-size: var(--fs-label);
+      transition: all 0.2s;
+    }
+
+    .input-group input:focus,
+    .input-group select:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(31, 143, 214, 0.18);
+    }
+
+    .input-group select {
+      appearance: none;
+      background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 16px center;
+      background-size: 16px 16px;
+    }
+
+    .input-group select:disabled {
+      background-color: #f8fafc;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .btn {
+      width: 100%;
+      padding: clamp(15px, 2.6vw, 20px);
+      border-radius: 18px;
+      border: none;
+      background: linear-gradient(135deg, #2ba0e6 0%, #1f8fd6 50%, #2bb6c2 100%);
+      color: white;
+      font-size: var(--fs-btn);
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s;
+      margin-top: 12px;
+      box-shadow: 0 10px 22px -8px rgba(31, 143, 214, 0.55);
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 28px -8px rgba(31, 143, 214, 0.65);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px) scale(0.99);
+    }
+
+    .btn:disabled {
+      background: #c3c7e0;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #f2f3fb;
+      color: var(--text-main);
+      margin-top: 10px;
+      box-shadow: none;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #e9eafa;
+      box-shadow: 0 6px 14px -8px rgba(31, 37, 71, 0.25);
+    }
+
+    .view {
+      display: none;
+    }
+
+    .active {
+      display: block;
+    }
+
+    #studentDashboard .card, 
+    #successGalleryView .card {
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    #loginView .card {
+      max-width: 560px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+
+    /* 로그인 화면 마스코트 / 히어로 */
+    .hero-mascot {
+      width: clamp(100px, 24vw, 140px);
+      height: clamp(100px, 24vw, 140px);
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(48px, 12vw, 72px);
+      background:
+        radial-gradient(circle at 50% 18%, #fff6cf 0%, rgba(255,246,207,0) 42%),
+        linear-gradient(180deg, #bfeaff 0%, #79c8f0 55%, #3aa7e0 100%);
+      box-shadow: 0 16px 32px -10px rgba(31, 143, 214, 0.6), inset 0 -8px 16px rgba(13, 96, 150, 0.25);
+      border: 4px solid #ffffff;
+      animation: bob 3.4s ease-in-out infinite;
+    }
+    @keyframes bob {
+      0%, 100% { transform: translateY(0) rotate(-4deg); }
+      50% { transform: translateY(-9px) rotate(4deg); }
+    }
+    .login-divider {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: var(--text-sub);
+      font-size: 14px;
+      font-weight: 800;
+      margin: clamp(20px, 3vw, 28px) 0;
+    }
+    .login-divider::before,
+    .login-divider::after {
+      content: "";
+      flex: 1;
+      height: 0;
+      border-top: 3px dashed #bfe0f0;
+    }
+
+    .loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.8);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      backdrop-filter: blur(4px);
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid var(--primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    .competency-item {
+      padding: 16px;
+      border-radius: 12px;
+      background: #f8fafc;
+      margin-bottom: 12px;
+      border-left: 4px solid var(--primary);
+    }
+
+    .competency-item h3 {
+      font-size: clamp(17px, 2.6vw, 21px);
+      margin-bottom: 6px;
+    }
+
+    .competency-item p {
+      font-size: clamp(15px, 2.2vw, 18px);
+      color: var(--text-sub);
+      line-height: 1.5;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: clamp(13px, 2vw, 15px);
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .badge-primary {
+      background: #e0e7ff;
+      color: var(--primary);
+    }
+
+    /* 날짜를 눈에 띄게 보여주는 칩 */
+    .date-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff7e2;
+      color: var(--treasure-deep);
+      border: 2px solid #ffe2a6;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: clamp(13px, 2vw, 16px);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .date-chip.ocean {
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+      border-color: #bfe0f0;
+    }
+
+    /* Unified Goal Card Design */
+    .growth-card {
+      border-radius: 22px;
+      padding: clamp(18px, 3vw, 28px);
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+      border: 2px solid transparent;
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 200px;
+      box-shadow: 0 10px 24px -16px rgba(31, 37, 71, 0.4);
+    }
+
+    .theme-common {
+      background: linear-gradient(135deg, #eef5ff 0%, #dcebff 100%);
+      border-color: #c3d9ff;
+    }
+
+    .theme-common h4 {
+      color: #2b4cc0;
+      font-size: clamp(14px, 2vw, 16px);
+      font-weight: 800;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .theme-common .goal-text {
+      color: #1e3a8a;
+      font-size: clamp(19px, 3vw, 25px);
+      font-weight: 900;
+      line-height: 1.4;
+    }
+
+    .theme-individual {
+      background: linear-gradient(135deg, #f0fdf4 0%, #d6f7e0 100%);
+      border-color: #b6f0c8;
+    }
+
+    .theme-individual h4 {
+      color: #166534;
+      font-size: clamp(14px, 2vw, 16px);
+      font-weight: 800;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .theme-individual .goal-text {
+      color: #14532d;
+      font-size: clamp(19px, 3vw, 25px);
+      font-weight: 900;
+      line-height: 1.4;
+    }
+
+    .growth-card.done {
+      background: #f1f5f9;
+      border-color: #e2e8f0;
+      filter: grayscale(0.5);
+      opacity: 0.8;
+    }
+
+    /* Teacher Dashboard Styles */
+    .teacher-tool-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .teacher-nav-tabs {
+      display: flex;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      gap: 4px;
+    }
+
+    .teacher-nav-tab {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 12px;
+      color: var(--text-sub);
+      text-align: center;
+      font-weight: 800;
+      font-size: clamp(15px, 2.4vw, 18px);
+      cursor: pointer;
+      transition: all 0.2s;
+      user-select: none;
+    }
+
+    .teacher-nav-tab.active {
+      background: white;
+      color: var(--primary);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    /* My Goals Section */
+    .my-goals-container {
+      margin-top: 10px;
+      margin-bottom: 30px;
+    }
+
+    .practice-check {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      cursor: pointer;
+    }
+
+    .practice-check input {
+      display: none;
+    }
+
+    .practice-check .checkmark {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: white;
+      border: 2px solid #dcfce7;
+      border-radius: 8px;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .practice-check input:checked+.checkmark {
+      background: var(--success);
+      border-color: var(--success);
+    }
+
+    .practice-check .checkmark::after {
+      content: '✓';
+      color: white;
+      font-size: 18px;
+      font-weight: 800;
+      display: none;
+    }
+
+    .practice-check input:checked+.checkmark::after {
+      display: block;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-size: 14px;
+      font-weight: 700;
+      z-index: 3000;
+      display: none;
+      animation: toastIn 0.3s ease-out;
+    }
+
+    @keyframes toastIn {
+      from {
+        transform: translate(-50%, 20px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translate(-50%, 0);
+        opacity: 1;
+      }
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: clamp(12px, 1.8vw, 14px);
+      font-weight: 800;
+      margin-left: 8px;
+    }
+
+    .status-ongoing {
+      background: #fef3c7;
+      color: #d97706;
+    }
+
+    .status-success {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .status-failed {
+      background: #f1f5f9;
+      color: #64748b;
+    }
+
+    /* Growth Path Styles */
+    .growth-path-container {
+      position: relative;
+      margin-top: 16px;
+      padding: 18px 20px;
+      background: rgba(248, 250, 252, 0.4);
+      border-radius: 16px;
+      border: 1px solid rgba(226, 232, 240, 0.6);
+      overflow: visible; /* 반짝임·보물섬 그림자가 잘리지 않도록 */
+    }
+
+    .path-line-bg {
+      position: absolute;
+      top: 50%;
+      left: 40px;
+      right: 40px;
+      height: 0;
+      border-top: 3px dashed rgba(31, 143, 214, 0.35);
+      transform: translateY(-50%);
+      z-index: 1;
+    }
+
+    .path-line-fill {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      height: 0;
+      border-top: 3px dashed var(--treasure);
+      transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform: translateY(-50%);
+      width: 0%;
+    }
+
+    .stones-container {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px 10px;
+      justify-items: center;
+      align-items: center;
+      z-index: 2;
+      width: 100%;
+      padding: 2px 2px;
+    }
+
+    .stone {
+      width: 100%;          /* 칸 너비를 넘지 않게 */
+      max-width: 60px;
+      aspect-ratio: 1 / 1;
+      height: auto;
+      background: #f4fbff;
+      border: 2px solid #cfe6f3;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(14px, 3vw, 19px);
+      font-weight: 800;
+      color: #7fa3bd;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      position: relative;
+      user-select: none;
+      box-shadow: 0 4px 10px -6px rgba(20, 70, 110, 0.3);
+    }
+
+    .stone:hover {
+      transform: translateY(-3px) scale(1.05);
+      border-color: var(--primary);
+      color: var(--primary);
+      background: white;
+    }
+
+    .stone.active-today {
+      border-color: var(--primary);
+      border-width: 3px;
+      color: var(--primary);
+      background: var(--primary-soft);
+      animation: stonePulse 2s infinite;
+      z-index: 2;
+    }
+
+    .stone.filled {
+      background: linear-gradient(135deg, #36b0e6, #1f8fd6);
+      border-color: #1f8fd6;
+      color: white;
+      box-shadow: 0 6px 14px -6px rgba(31, 143, 214, 0.6);
+    }
+
+    .stone.goal {
+      border-radius: 50%;
+      font-size: clamp(20px, 3.6vw, 26px);
+      background: radial-gradient(circle at 32% 26%, #fff6d6, #ffe08a);
+      border-color: var(--treasure);
+      color: #854d0e;
+      width: 100%;          /* 칸 너비를 넘지 않게 (크기 대신 색·빛으로 구별) */
+      max-width: 60px;
+      box-shadow: 0 6px 14px -6px rgba(214, 142, 0, 0.55);
+    }
+
+    .stone.goal.filled {
+      background: radial-gradient(circle at 32% 26%, #ffe27a, #f6b91a);
+      border-color: var(--treasure-deep);
+      color: white;
+      animation: treasureGlow 1.8s ease-in-out infinite;
+    }
+    @keyframes treasureGlow {
+      0%, 100% { box-shadow: 0 8px 18px -6px rgba(214, 142, 0, 0.55); transform: scale(1); }
+      50% { box-shadow: 0 10px 26px -4px rgba(246, 185, 26, 0.85); transform: scale(1.06); }
+    }
+
+    .traveler {
+      position: absolute;
+      top: -20px;
+      left: 0;
+      width: 32px;
+      height: 32px;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: left 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 10;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+    }
+
+    @keyframes stonePop {
+      0% {
+        transform: scale(0.5);
+        opacity: 0;
+      }
+
+      100% {
+        transform: scale(1.1);
+        opacity: 1;
+      }
+    }
+
+    @keyframes stonePulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(31, 143, 214, 0.45);
+      }
+
+      70% {
+        box-shadow: 0 0 0 7px rgba(31, 143, 214, 0);
+      }
+
+      100% {
+        box-shadow: 0 0 0 0 rgba(31, 143, 214, 0);
+      }
+    }
+
+    /* Wizard & Modal Styles */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(15, 23, 42, 0.32);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+      backdrop-filter: blur(4px);
+      overflow-y: auto; /* Allow scrolling overlay */
+      padding: 40px 10px; /* Space for scrolling */
+    }
+
+    .modal-content {
+      background: white;
+      padding: clamp(24px, 5vw, 38px);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 520px;
+      box-shadow: var(--shadow);
+      animation: modalSlideUp 0.3s ease-out;
+      margin: auto; /* Centering with flexbox but allowing scroll */
+    }
+    .modal-content h2 {
+      font-size: var(--fs-h2);
+      font-weight: 900;
+    }
+
+    @keyframes modalSlideUp {
+      from {
+        transform: translateY(20px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .wizard-step {
+      display: none;
+    }
+
+    .wizard-step.active {
+      display: block;
+    }
+
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .step-btn {
+      padding: 14px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      text-align: left;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .step-btn:hover {
+      background: #f1f5f9;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .step-header {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 22px;
+      color: var(--primary);
+      font-weight: 900;
+      font-size: var(--fs-h2);
+    }
+
+    /* 대시보드 섹션 제목을 기기 크기에 맞춰 크게 */
+    .card h3 {
+      font-size: clamp(19px, 3.4vw, 26px);
+      font-weight: 900;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 2px solid #e6e8f5;
+      background: #fafbff;
+      font-size: var(--fs-label);
+      resize: none;
+      height: 110px;
+      margin-top: 10px;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(31, 143, 214, 0.18);
+    }
+
+    /* Teacher Dashboard Cards */
+    .goal-card {
+      background: #ffffff;
+      border: 1px solid #eef2f7;
+      border-radius: 16px;
+      padding: clamp(14px, 2.4vw, 20px);
+      margin-bottom: 0;
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      height: 340px;            /* 모든 카드 동일 높이 */
+      box-shadow: 0 8px 20px -14px rgba(20, 70, 110, 0.35);
+      overflow: hidden;
+    }
+    
+    .teacher-dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(1, 1fr);
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    @media (min-width: 600px) {
+      .teacher-dashboard-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 900px) {
+      .teacher-dashboard-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      #studentDashboard .teacher-dashboard-grid,
+      #successGalleryView .teacher-dashboard-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1200px) {
+       #studentDashboard .teacher-dashboard-grid,
+       #successGalleryView .teacher-dashboard-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    
+    .growth-card {
+      padding: clamp(12px, 3vw, 24px);
+    }
+
+    .goal-card .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .goal-card .date-text {
+      font-size: clamp(13px, 1.9vw, 15px);
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    .goal-card .student-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .goal-card .student-name {
+      font-size: clamp(18px, 2.8vw, 23px);
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .goal-card .virtue-tag {
+      font-size: clamp(12px, 1.8vw, 14px);
+      background: #eef4f9;
+      color: var(--text-sub);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+
+    .goal-card .meta { flex-shrink: 0; }
+    .goal-card .student-header { flex-shrink: 0; }
+
+    .goal-card .goal-content {
+      font-size: clamp(16px, 2.4vw, 19px);
+      color: #334155;
+      line-height: 1.55;
+      background: #f6f9fc;
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin: 10px 0;
+      flex: 1 1 auto;       /* 남는 공간을 채우고 */
+      min-height: 0;
+      overflow-y: auto;     /* 내용이 길면 카드 안에서 스크롤 */
+    }
+    /* 카드 안 스크롤바를 얇고 예쁘게 */
+    .goal-card .goal-content::-webkit-scrollbar { width: 7px; }
+    .goal-card .goal-content::-webkit-scrollbar-thumb {
+      background: #cfe0ec; border-radius: 6px;
+    }
+
+    .goal-card .progress-footer {
+      flex-shrink: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      font-size: clamp(14px, 2vw, 16px);
+    }
+
+    /* 학생 목표 상세 영역 (드롭다운으로 교체되는 부분) */
+    .goal-detail {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    /* 누르면 자세한 정보가 펼쳐지는 목표 글 영역 */
+    .goal-clickable {
+      cursor: pointer;
+      position: relative;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .goal-clickable:hover { background: #eef6fc; }
+    .goal-text-body {
+      display: block;
+      font-weight: 700;
+    }
+    .tap-hint {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: clamp(12px, 1.7vw, 14px);
+      font-weight: 800;
+      color: var(--primary);
+      opacity: 0.85;
+    }
+    .goal-clickable.open .tap-hint::after { content: ""; }
+    .goal-clickable.open .tap-hint { color: var(--text-sub); }
+
+    /* 펼쳐지는 추가 정보 */
+    .goal-extra {
+      flex-shrink: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin: 10px 0 4px;
+      padding: 10px 12px;
+      background: #f3f8fc;
+      border: 1px dashed #cfe0ec;
+      border-radius: 12px;
+    }
+    .extra-date {
+      font-size: clamp(12px, 1.8vw, 14px);
+      font-weight: 800;
+      color: var(--treasure-deep);
+    }
+
+    /* 예쁜 진행도 (몇 번 중 몇 번) */
+    .progress-wrap {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .progress-bar {
+      flex: 1;
+      height: 14px;
+      background: #e9f1f7;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #36b0e6, #1f8fd6);
+      transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .progress-count {
+      font-size: clamp(18px, 3vw, 24px);
+      font-weight: 900;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+    .progress-slash { color: #b8c6d6; margin: 0 1px; }
+
+    .student-goal-select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 2px solid #cfe0ec;
+      background: #f4fbff;
+      font-size: clamp(14px, 2.1vw, 16px);
+      font-weight: 800;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+    .student-goal-select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .goal-card .progress-info {
+      font-weight: 900;
+      color: var(--primary);
+      font-size: clamp(16px, 2.4vw, 19px);
+    }
+
+    .btn-stop {
+      background: #fff1f2;
+      color: #e11d48;
+      font-size: clamp(14px, 2vw, 16px);
+      font-weight: 800;
+      padding: 8px 14px;
+      width: auto;
+      margin-top: 12px;
+    }
+
+    .btn-stop:hover {
+      background: #ffe4e6;
+    }
+
+    /* Side Tabs (띠지) */
+    .side-tabs {
+      position: absolute;
+      right: 20px;
+      top: 100px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 1;
+      transform: translateX(100%);
+      pointer-events: auto;
+    }
+
+    .side-tab {
+      background: white;
+      padding: 12px 8px;
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      border-radius: 0 8px 8px 0;
+      border: 1px solid #e2e8f0;
+      border-left: none;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-sub);
+      transition: all 0.2s;
+      box-shadow: 4px 0 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .side-tab.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+      width: 40px;
+      padding-right: 12px;
+    }
+
+    .side-tab:hover:not(.active) {
+      background: #f1f5f9;
+      padding-right: 12px;
+    }
+
+    /* Accordion Styles */
+    .accordion-header {
+      background: white;
+      padding: 16px 22px;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      font-size: clamp(16px, 2.6vw, 20px);
+      transition: all 0.2s;
+    }
+
+    .accordion-header:hover {
+      background: #f8fafc;
+      border-color: var(--primary);
+    }
+
+    .accordion-header.active {
+      border-color: var(--primary);
+      background: #eef2ff;
+      color: var(--primary);
+      margin-bottom: 0;
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+
+    .accordion-content {
+      display: none;
+      background: white;
+      padding: 16px;
+      border: 1px solid var(--primary);
+      border-top: none;
+      border-bottom-left-radius: 12px;
+      border-bottom-right-radius: 12px;
+      margin-bottom: 12px;
+      animation: slideDown 0.3s ease-out;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .grade-title {
+      font-size: clamp(18px, 3vw, 23px);
+      font-weight: 900;
+      margin: 22px 0 12px 4px;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .grade-title::before {
+      content: '📘';
+    }
+
+    /* Responsive adjustments */
+    @media (min-width: 768px) {
+      #app {
+        max-width: 1000px;
+      }
+      
+      #teacherView {
+        max-width: 1200px !important;
+      }
+
+      #myGoalsList {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+        align-items: start;
+      }
+
+      #successGoalsList { display: block; }
+
+      #myGoalsList > p {
+        grid-column: span 2;
+      }
+
+      #teacherDashboardList {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .growth-card {
+        margin-bottom: 0; /* Gap is handled by grid */
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .growth-card .goal-text {
+        flex-grow: 1;
+      }
+
+      .side-tabs {
+        right: 0px;
+        top: 150px;
+      }
+    }
+
+    /* Stats Table Styles */
+    .stats-container {
+      background: white;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+      margin-top: 16px;
+    }
+
+    .stats-table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .stats-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: clamp(15px, 2.2vw, 17px);
+      min-width: 600px;
+    }
+
+    .stats-table th {
+      background: #f8fafc;
+      padding: 14px 18px;
+      text-align: left;
+      font-weight: 800;
+      font-size: clamp(15px, 2.2vw, 17px);
+      color: var(--text-sub);
+      border-bottom: 2px solid #e2e8f0;
+      white-space: nowrap;
+    }
+
+    .stats-table td {
+      padding: 14px 18px;
+      border-bottom: 1px solid #f1f5f9;
+      color: var(--text-main);
+    }
+
+    .stats-table tr:hover {
+      background: #fdf2f8;
+    }
+
+    .stats-table .student-col {
+      font-weight: 800;
+      font-size: clamp(15px, 2.2vw, 18px);
+      background: #fff;
+      position: sticky;
+      left: 0;
+      z-index: 5;
+      border-right: 1px solid #eee;
+    }
+
+    .progress-cell {
+      min-width: 130px;
+    }
+
+    .mini-progress-bg {
+      height: 9px;
+      background: #eef2f7;
+      border-radius: 5px;
+      margin-top: 6px;
+      overflow: hidden;
+    }
+
+    .mini-progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 5px;
+      transition: width 0.3s ease;
+    }
+
+    .count-text {
+      font-weight: 900;
+      color: var(--primary);
+      font-size: clamp(15px, 2.2vw, 17px);
+    }
+    /* 도덕과 핵심 덕목 보드: 학년군별 3행, 전부 펼쳐 한눈에 */
+    .virtue-board {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .virtue-row {
+      background: #ffffff;
+      border: 1px solid #e6eef5;
+      border-radius: 18px;
+      padding: clamp(12px, 2vw, 18px);
+      box-shadow: 0 6px 16px -12px rgba(20, 70, 110, 0.35);
+    }
+    .virtue-row-title {
+      font-size: clamp(17px, 2.6vw, 21px);
+      font-weight: 800;
+      color: var(--primary-hover);
+      margin-bottom: 10px;
+    }
+    .virtue-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(170px, 100%), 1fr));
+      gap: 10px;
+    }
+    .virtue-box {
+      border: 2px solid;
+      border-radius: 14px;
+      padding: 12px 14px;
+      transition: transform 0.15s ease;
+    }
+    .virtue-box:hover {
+      transform: translateY(-2px);
+    }
+    .virtue-name {
+      font-size: clamp(18px, 2.8vw, 22px);
+      font-weight: 900;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+    .virtue-domain {
+      font-size: clamp(12px, 1.8vw, 14px);
+      font-weight: 800;
+      margin: 4px 0 6px;
+    }
+    .virtue-desc {
+      font-size: clamp(13px, 2vw, 16px);
+      color: var(--text-sub);
+      line-height: 1.45;
+    }
+
+    .rr-edit-btn {
+      background: #eef4f9;
+      color: var(--primary-hover);
+      border: none;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: clamp(13px, 2vw, 15px);
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .rr-edit-btn:hover { background: #dbe8f2; }
+
+    /* 명예의 전당 / 노력의 기록 카드 */
+    .fame-section { margin-bottom: 22px; }
+    .fame-section-title {
+      font-size: clamp(15px, 2.4vw, 18px);
+      font-weight: 900;
+      margin: 4px 0 10px;
+    }
+    .fame-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
+      gap: 12px;
+      align-items: start;
+    }
+    .fame-card {
+      border-width: 2px;
+      border-style: solid;
+      border-radius: 16px;
+      padding: 14px 16px !important;
+      margin-bottom: 0 !important;
+    }
+    .fame-card h4 { margin: 0; }
+    .fame-card p { margin: 8px 0 6px !important; }
+    .fame-card.is-success { box-shadow: 0 8px 20px -14px rgba(214, 142, 0, 0.6); }
+    .fame-stars {
+      display: flex;
+      gap: 4px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+      font-size: clamp(13px, 2vw, 16px);
+      line-height: 1.2;
+    }
+    .fame-stars .dim { opacity: 0.28; }
+    .fame-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(180, 83, 9, 0.25);
+    }
+    .fame-date {
+      font-size: clamp(13px, 2vw, 15px);
+      font-weight: 800;
+      color: #b45309;
+      white-space: nowrap;
+    }
+    .is-effort .fame-date { color: #94a3b8; }
+    .is-effort .fame-footer { border-top-color: #e2e8f0; }
+    .fame-pill {
+      flex: 0 0 auto;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #fff;
+      font-size: clamp(12px, 1.9vw, 14px);
+      font-weight: 900;
+      padding: 5px 14px;
+      border-radius: 999px;
+      box-shadow: 0 4px 10px -6px rgba(214, 142, 0, 0.7);
+    }
+    .fame-pill.effort {
+      background: #e2e8f0;
+      color: #64748b;
+      box-shadow: none;
+    }
+
+    /* 접기/펴기 헤더 */
+    .collapse-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      background: #f6fafd;
+      border: 1px solid #e3eef6;
+      border-radius: 14px;
+      padding: 12px 16px;
+      transition: background 0.15s;
+      user-select: none;
+    }
+    .collapse-header:hover { background: #eef6fc; }
+    .collapse-icon {
+      flex: 0 0 auto;
+      font-size: clamp(13px, 2vw, 15px);
+      font-weight: 800;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    /* 학급 목표 완주 요소들 */
+    .fame-card.is-class {
+      border: 2px solid #93c5fd;
+      background: #f0f7ff;
+      box-shadow: 0 8px 20px -14px rgba(29, 78, 216, 0.5);
+    }
+    .class-done-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #fff;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: clamp(13px, 2vw, 15px);
+      font-weight: 900;
+      box-shadow: 0 4px 10px -6px rgba(214, 142, 0, 0.7);
+    }
+    .class-fame-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: linear-gradient(135deg, #fffbeb, #fef3c7);
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      font-size: clamp(13px, 2vw, 15px);
+      color: #92400e;
+      font-weight: 700;
+    }
+    .class-fame-strip .cf-count {
+      background: #f59e0b;
+      color: #fff;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .class-fame-strip .cf-names {
+      color: #b45309;
+      font-weight: 700;
+      min-width: 0;
+    }
+
+    /* 실천 날 고르기 달력 */
+    .cal-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .cal-nav-title {
+      font-size: clamp(14px, 2.2vw, 17px);
+      font-weight: 900;
+      color: var(--primary-hover);
+      text-align: center;
+      flex: 1;
+    }
+    .cal-nav-btn {
+      background: #eef4f9;
+      color: var(--primary-hover);
+      border: 2px solid #dcebf5;
+      border-radius: 12px;
+      width: 44px;
+      height: 40px;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: all 0.12s;
+      flex: 0 0 auto;
+    }
+    .cal-nav-btn:hover:not(.disabled) { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .cal-nav-btn.disabled { opacity: 0.35; cursor: not-allowed; }
+    .cal-months {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .cal-month {
+      flex: 1 1 240px;
+      max-width: 300px;
+      background: #f8fbfe;
+      border: 1px solid #dcebf5;
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    .cal-title {
+      text-align: center;
+      font-size: clamp(14px, 2.2vw, 16px);
+      font-weight: 900;
+      color: var(--primary-hover);
+      margin-bottom: 8px;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .cal-head {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-sub);
+      padding: 2px 0;
+    }
+    .cal-head.off { color: #cbd5e1; }
+    .cal-day {
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      font-size: clamp(13px, 2vw, 15px);
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .cal-day.off { color: #cbd5e1; }
+    .cal-day.pick {
+      cursor: pointer;
+      background: #ffffff;
+      border: 2px solid #dcebf5;
+      transition: all 0.12s;
+    }
+    .cal-day.pick:hover { border-color: var(--primary); transform: scale(1.06); }
+    .cal-day.pick.today { border-color: var(--treasure); }
+    .cal-day.pick.weekend { color: #f2789b; }
+    .cal-day.pick.sel {
+      background: linear-gradient(135deg, #2ba0e6, #1f8fd6);
+      border-color: var(--primary-hover);
+      color: #fff;
+    }
+
+    /* 학급 목표 요일별(월~금) 실행률 스트립 */
+    .week-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed #e3eef6;
+    }
+    .week-strip-label {
+      font-size: clamp(12px, 1.8vw, 14px);
+      font-weight: 800;
+      color: var(--text-sub);
+      margin-right: 2px;
+      white-space: nowrap;
+    }
+    .week-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      background: #f4fbff;
+      border: 2px solid #d9ecf7;
+      border-radius: 12px;
+      padding: 6px 12px;
+      min-width: 62px;
+    }
+    .week-chip .wc-day {
+      font-size: clamp(12px, 1.8vw, 14px);
+      font-weight: 900;
+      color: #5b7892;
+    }
+    .week-chip .wc-count {
+      font-size: clamp(13px, 2vw, 16px);
+      font-weight: 900;
+      color: var(--text-main);
+    }
+    .week-chip .wc-pct {
+      font-style: normal;
+      font-size: clamp(12px, 1.8vw, 14px);
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .week-chip.today {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+    .week-chip.today .wc-day { color: var(--primary-hover); }
+
+    /* 출석부 보드: 학생 1명당 1줄 */
+    #teacherDashboardList { display: flex; flex-direction: column; gap: 10px; }
+    .roster-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: #ffffff;
+      border: 1px solid #e3eef6;
+      border-radius: 16px;
+      padding: 12px 16px;
+      box-shadow: 0 6px 14px -12px rgba(20, 70, 110, 0.4);
+      flex-wrap: wrap;
+    }
+    .roster-row.empty {
+      background: #f7fafc;
+      border: 2px dashed #d7e5ef;
+      box-shadow: none;
+    }
+    .rr-student {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+      min-width: 170px;
+      flex-wrap: wrap;
+    }
+    .rr-name {
+      font-size: clamp(16px, 2.4vw, 20px);
+      font-weight: 900;
+      color: var(--text-main);
+    }
+    .rr-select { width: auto; max-width: 220px; padding: 8px 10px; font-size: clamp(13px, 2vw, 15px); }
+    .rr-detail {
+      flex: 1 1 300px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .rr-goal-text {
+      flex: 1 1 200px;
+      min-width: 0;
+      background: #f6f9fc;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: clamp(15px, 2.3vw, 18px);
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: background 0.15s;
+    }
+    .rr-goal-text:hover { background: #eef6fc; }
+    .rr-goal-text .tap-hint { margin: 0; white-space: nowrap; }
+    .rr-bar-line {
+      flex: 0 0 230px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .rr-count {
+      font-size: clamp(16px, 2.6vw, 21px);
+      font-weight: 900;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+    .rr-empty-note {
+      flex: 1;
+      text-align: center;
+      color: #9db4c6;
+      font-size: clamp(14px, 2.2vw, 17px);
+      font-weight: 700;
+      padding: 6px 0;
+    }
+    .roster-row .goal-extra { width: 100%; margin: 0; }
+    /* 학급목표 현황: 한 학생 줄 안의 목표 칸들 */
+    .rr-goals {
+      flex: 1 1 300px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .rr-goal-cell {
+      flex: 1 1 220px;
+      min-width: 0;
+      background: #f4fbff;
+      border: 1px solid #d9ecf7;
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+    .rr-goal-name {
+      font-size: clamp(13px, 2vw, 15px);
+      font-weight: 800;
+      color: #1e5f8a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 6px;
+    }
+    .rr-goal-cell .rr-bar-line { flex: 1 1 auto; }
+    .rr-goal-cell .rr-count { font-size: clamp(14px, 2.2vw, 17px); }
+
+    /* (구) 출석부 카드 스타일 */
+    .roster-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: clamp(13px, 2vw, 16px);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .goal-card.empty {
+      background: #f7fafc;
+      border: 2px dashed #d7e5ef;
+      box-shadow: none;
+      justify-content: flex-start;
+      gap: 10px;
+    }
+    .goal-card.empty .empty-note {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #9db4c6;
+      font-size: clamp(14px, 2.2vw, 17px);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    /* 오늘의 노력 5점 척도 버튼 */
+    .effort-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 12px 4px;
+      background: #f4fbff;
+      border: 2px solid #cfe6f3;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .effort-btn .effort-emoji { font-size: clamp(22px, 4.5vw, 30px); }
+    .effort-btn .effort-num {
+      font-size: clamp(14px, 2.2vw, 17px);
+      font-weight: 800;
+      color: #7fa3bd;
+    }
+    .effort-btn:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .effort-btn.selected {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+    .effort-btn.selected .effort-num { color: var(--primary); }
+    .effort-btn.picked {
+      background: linear-gradient(135deg, #2ba0e6, #1f8fd6);
+      border-color: var(--primary-hover);
+      transform: scale(1.08);
+      box-shadow: 0 8px 16px -8px rgba(31, 143, 214, 0.7);
+    }
+    .effort-btn.picked .effort-num { color: #ffffff; }
+
+    /* 꽃가루(폭죽) 효과 — 목표 성공을 축하할 때 */
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3000;
+      overflow: hidden;
+    }
+    .confetti-bit {
+      position: absolute;
+      top: -24px;
+      border-radius: 3px;
+      opacity: 0.95;
+      animation: confettiFall linear forwards;
+    }
+    @keyframes confettiFall {
+      to {
+        transform: translateY(112vh) rotate(720deg);
+        opacity: 0.85;
+      }
+    }
+
+    /* 동작 최소화 설정 존중 (prefers-reduced-motion) */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="demoBanner" style="display:none; background:#fff4d6; color:#8a6d1a; border-bottom:2px solid #f2d675; text-align:center; padding:8px 14px; font-size:14px; line-height:1.5;">
+    지금은 체험 모드예요. 활동 기록은 이 기기에만 잠시 저장돼요. 선생님이 구글 시트를 연결하면 우리 반 기록으로 저장됩니다.
+  </div>
+
+  <div class="loading-overlay" id="loading">
+    <div class="spinner"></div>
+  </div>
+
+  <div id="toast">멋져요! 계속 힘내세요! ✨</div>
+
+  <div id="app">
+    <!-- Success Celebration Modal -->
+    <div id="successModal" class="modal">
+      <div class="modal-content" style="text-align:center;">
+        <div style="font-size: 60px; margin-bottom: 20px;">🏝️</div>
+        <h2 style="color: var(--primary); margin-bottom: 12px;">보물섬 도착! 항해 성공! 🎉</h2>
+        <p style="font-size: 16px; line-height: 1.6; color: var(--text-main); margin-bottom: 24px;">
+          끈기 있게 <span id="successCount" style="font-weight:800; color: var(--primary);">10</span>번이나 실천했군요!<br>
+          <span style="font-weight: 800; color: #166534;" id="successVirtueName"></span> 덕목을 기르며<br>
+          더욱 멋지게 성장한 스스로를 듬뿍 칭찬해주세요! 🎉
+        </p>
+        <button class="btn" onclick="closeModals()">최고예요! 확인</button>
+      </div>
+    </div>
+
+    <!-- LoginPage -->
+    <div id="loginView" class="view active">
+      <div class="card" style="margin: 0 auto;">
+        <div class="header">
+          <div class="hero-mascot">⛵</div>
+          <h1>우리 반 성장 나침반</h1>
+          <p>보물섬(나의 성장)을 향해 항해를 떠나요! 🗺️</p>
+        </div>
+
+        <div id="studentLoginForm">
+          <div class="input-group">
+            <label>🧭 나의 번호와 이름</label>
+            <select id="studentSelect">
+              <option value="">명단을 불러오는 중...</option>
+            </select>
+          </div>
+          <button class="btn" onclick="handleStudentLogin()">⛵ 항해 시작하기</button>
+        </div>
+
+        <div class="login-divider">또는</div>
+
+        <button class="btn btn-secondary" onclick="showTeacherLogin()">👩‍🏫 선생님이신가요?</button>
+
+        <div id="connectArea" style="display:none; margin-top:16px; padding:14px; border:1px dashed #cbd5e1; border-radius:12px; background:#f8fafc;">
+          <div style="font-size:13px; color:#475569; margin-bottom:8px; line-height:1.6;">
+            <b>선생님용</b> · 우리 반 구글 시트를 연결하면 학생 기록이 시트에 저장돼요. 웹앱 주소(.../exec)를 붙여넣으세요.
+          </div>
+          <input id="execInput" type="text" placeholder="https://script.google.com/…/exec" style="width:100%; box-sizing:border-box; padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; margin-bottom:8px;">
+          <button class="btn" onclick="connectSheet()">시트 연결하기</button>
+          <div id="linkArea" style="display:none; margin-top:12px;">
+            <div style="font-size:13px; color:#475569; margin-bottom:6px;">학생들에게 나눠 줄 입장 주소예요.</div>
+            <input id="studentLink" type="text" readonly onclick="this.select()" style="width:100%; box-sizing:border-box; padding:10px; border:1px solid #cbd5e1; border-radius:8px; font-size:12px; margin-bottom:8px;">
+            <button class="btn btn-secondary" onclick="copyStudentLink()">주소 복사</button>
+            <button class="btn btn-secondary" onclick="disconnectSheet()">연결 끊기 (체험 모드로)</button>
+          </div>
+        </div>
+
+        <p style="margin-top: 18px; text-align: center; font-size: 13px; color: var(--text-sub); line-height: 1.6;">
+          💡 화면이 안 열리거나 멈추면, 잠시 후 <b>새로고침</b> 해주세요.<br>가끔 서버 사정으로 잠깐 느려질 수 있어요.
+        </p>
+      </div>
+    </div>
+
+    <!-- Teacher Login Modal -->
+    <div id="teacherLoginModal" class="modal">
+      <div class="modal-content">
+        <h2 style="margin-bottom: 16px;">선생님 로그인</h2>
+        <div class="input-group">
+          <label>PIN 번호</label>
+          <input type="password" id="teacherPin" placeholder="기본: 1234">
+        </div>
+        <button class="btn" onclick="handleTeacherLogin()">관리자 입장</button>
+        <button class="btn btn-secondary" onclick="closeModals()">닫기</button>
+      </div>
+    </div>
+
+    <!-- Goal Wizard Modal (Comobobx) -->
+    <div id="goalWizardModal" class="modal">
+      <div class="modal-content">
+        <div class="step-header">🌱 새로운 목표 세우기</div>
+        <div class="input-group">
+          <label>학년군</label>
+          <select id="gradeSelect" onchange="onGradeChange()">
+            <option value="">학년군 선택</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>영역</label>
+          <select id="domainSelect" onchange="onDomainChange()" disabled>
+            <option value="">영역 선택</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>덕목</label>
+          <select id="virtueSelect" onchange="onVirtueChange()" disabled>
+            <option value="">덕목 선택</option>
+          </select>
+        </div>
+
+        <div id="virtueDescBox"
+          style="display: none; padding: 12px; background: #e0e7ff; color: #3730a3; border-radius: 8px; font-size: 13px; margin-bottom: 16px;">
+          <strong id="selectedVirtueName"></strong>: <span id="selectedVirtueDesc"></span>
+        </div>
+
+        <div class="input-group" id="goalInputGroup" style="display: none;">
+          <label>실천할 목표</label>
+          <textarea id="goalInput" placeholder="이 덕목을 기르기 위해 구체적으로 무엇을 실천할까요?"></textarea>
+          
+          <label style="margin-top: 15px;">목표 실천 횟수 (3~30)</label>
+          <input type="number" id="targetCountInput" value="10" min="3" max="20" style="padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0; width: 80px;">
+        </div>
+
+        <div style="display: flex; gap: 8px; margin-top: 16px;">
+          <button class="btn" id="saveGoalBtn" style="margin:0" onclick="handleSaveGoal()" disabled>저장하기</button>
+          <button class="btn btn-secondary" style="margin:0" onclick="closeModals()">취소</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Common Goal Wizard Modal -->
+    <div id="commonGoalWizardModal" class="modal">
+      <div class="modal-content" style="max-width: 640px;">
+        <h2 style="margin-bottom: 8px;">학급 목표 추가</h2>
+        <p style="font-size: clamp(14px,2.2vw,16px); color: var(--text-sub); font-weight: 700; margin-bottom: 14px;">
+          달력에서 <b>실천할 날</b>을 눌러 고르세요. 고른 날의 수가 곧 목표 횟수가 돼요. (주말도 가능, 3~20일)
+        </p>
+        <div class="input-group" style="margin-bottom: 12px;">
+          <input type="text" id="cgText" placeholder="학급 목표를 입력해요 (예: 아침 인사 나누기)"
+            style="width:100%; padding: 14px 16px; border-radius: 14px; border: 2px solid #cfe6f3; background: #fafdff; font-size: clamp(16px, 2.4vw, 19px); font-weight: 600;">
+        </div>
+        <div id="cgCalendars" class="cal-wrap"></div>
+        <p id="cgPicked" style="text-align:center; font-size: clamp(15px,2.3vw,18px); font-weight: 900; color: var(--primary); margin: 10px 0 14px;">고른 날: 0일</p>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn" id="saveCommonGoalsBtn" style="margin:0" onclick="handleSaveCommonGoals()">저장하기</button>
+          <button class="btn btn-secondary" style="margin:0" onclick="closeModals()">취소</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Goal Modal -->
+    <div id="editGoalModal" class="modal">
+      <div class="modal-content">
+        <div class="step-header">✏️ 목표 수정하기</div>
+        <div class="input-group">
+          <label>목표 내용</label>
+          <textarea id="editGoalText"></textarea>
+        </div>
+        <div class="input-group">
+          <label>목표 횟수 (현재 <span id="editGoalCurrentCount">0</span>회 실천 완료)</label>
+          <input type="number" id="editGoalTargetCount" min="3" max="20">
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn" id="saveEditGoalBtn" style="margin:0" onclick="handleEditGoalUpdate()">수정 완료</button>
+          <button class="btn btn-secondary" style="margin:0" onclick="closeModals()">취소</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Teacher Edit Modal (학생 개인 / 학급 목표 공용) -->
+    <div id="teacherEditModal" class="modal">
+      <div class="modal-content">
+        <div class="step-header">✏️ <span id="teacherEditTitle">목표 수정</span></div>
+        <p id="teacherEditSub" style="font-size: clamp(14px,2.2vw,16px); color: var(--text-sub); font-weight: 700; margin-bottom: 12px;"></p>
+        <div class="input-group">
+          <label>목표 내용</label>
+          <textarea id="teacherEditText"></textarea>
+        </div>
+        <div class="input-group" id="teacherEditTargetWrap">
+          <label>목표 횟수 <span id="teacherEditHint" style="color: var(--text-sub); font-weight: 600;"></span></label>
+          <input type="number" id="teacherEditTarget" min="3" max="20">
+        </div>
+        <div id="teacherEditCalWrap" style="display:none;">
+          <label style="display:block; font-size: var(--fs-label); font-weight: 800; margin-bottom: 8px;">실천할 날 고르기 <span style="color: var(--text-sub); font-weight: 600;">(주말도 가능, 3~20일)</span></label>
+          <div id="teCalendars" class="cal-wrap"></div>
+          <p id="tePicked" style="text-align:center; font-size: clamp(15px,2.3vw,18px); font-weight: 900; color: var(--primary); margin: 10px 0 4px;">고른 날: 0일</p>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn" id="teacherEditSaveBtn" style="margin:0" onclick="submitTeacherEdit()">수정 완료</button>
+          <button class="btn btn-secondary" style="margin:0" onclick="closeModals()">취소</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Memo Modal -->
+    <div id="memoModal" class="modal">
+      <div class="modal-content">
+        <div class="step-header">📝 오늘의 실천 돌아보기</div>
+        <p style="font-size: clamp(15px, 2.3vw, 18px); color: var(--text-main); font-weight: 700; margin-bottom: 10px;">오늘 이 목표를 얼마나 열심히 했나요?</p>
+        <div id="effortScale" style="display: flex; gap: 8px; margin-bottom: 8px;">
+          <button type="button" class="effort-btn" onclick="selectEffort(1)"><span class="effort-emoji">🌱</span><span class="effort-num">1</span></button>
+          <button type="button" class="effort-btn" onclick="selectEffort(2)"><span class="effort-emoji">🌿</span><span class="effort-num">2</span></button>
+          <button type="button" class="effort-btn" onclick="selectEffort(3)"><span class="effort-emoji">🌳</span><span class="effort-num">3</span></button>
+          <button type="button" class="effort-btn" onclick="selectEffort(4)"><span class="effort-emoji">🌟</span><span class="effort-num">4</span></button>
+          <button type="button" class="effort-btn" onclick="selectEffort(5)"><span class="effort-emoji">🏆</span><span class="effort-num">5</span></button>
+        </div>
+        <p id="effortLabel" style="text-align: center; font-size: clamp(14px, 2.2vw, 17px); font-weight: 800; color: var(--primary); min-height: 24px; margin-bottom: 12px;">숫자를 눌러 골라요!</p>
+        <div class="input-group">
+          <textarea id="practiceMemo" placeholder="더 하고 싶은 말이 있으면 적어도 좋아요. (선택)" maxlength="100"></textarea>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn" id="saveMemoBtn" style="margin:0; width: 100%;" onclick="submitPracticeWithMemo()">실천 기록하기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- How-To (Tutorial) Modal -->
+    <div id="helpModal" class="modal">
+      <div class="modal-content">
+        <div class="step-header">💡 이렇게 사용해요</div>
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+          <div style="display: flex; gap: 12px; align-items: flex-start; background: #f8fafc; padding: 14px; border-radius: 12px;">
+            <div style="font-size: 26px;">①</div>
+            <div style="font-size: clamp(16px, 2.3vw, 19px); line-height: 1.6; color: var(--text-main);">
+              <b>목표를 골라요.</b><br>
+              <span style="color: var(--text-sub);">오른쪽 위 <b>[목표 세우기 +]</b>를 눌러 학년군 → 영역 → 덕목을 차례로 선택해요.</span>
+            </div>
+          </div>
+          <div style="display: flex; gap: 12px; align-items: flex-start; background: #f0fdf4; padding: 14px; border-radius: 12px;">
+            <div style="font-size: 26px;">②</div>
+            <div style="font-size: clamp(16px, 2.3vw, 19px); line-height: 1.6; color: var(--text-main);">
+              <b>실천하면 동그라미를 눌러요.</b><br>
+              <span style="color: var(--text-sub);">하루에 하나씩, <b>반짝이는 칸</b>을 순서대로 눌러 항로를 채워가요. 🏝️ 보물섬에 닿으면 성공!</span>
+            </div>
+          </div>
+          <div style="display: flex; gap: 12px; align-items: flex-start; background: #eff6ff; padding: 14px; border-radius: 12px;">
+            <div style="font-size: 26px;">③</div>
+            <div style="font-size: clamp(16px, 2.3vw, 19px); line-height: 1.6; color: var(--text-main);">
+              <b>한 일을 적어요.</b><br>
+              <span style="color: var(--text-sub);">아래 <b>예시 단추</b>를 눌러 빠르게 쓰거나, 직접 적어도 좋아요. 😊</span>
+            </div>
+          </div>
+        </div>
+        <button class="btn" style="margin-top: 20px;" onclick="closeModals()">알겠어요! 👍</button>
+      </div>
+    </div>
+
+    <!-- Student Dashboard -->
+    <div id="studentDashboard" class="view">
+      <div class="card">
+        <div class="header">
+          <span class="badge" id="welcomeMsg">테스트 학생, 환영합니다!</span>
+          <h1 id="dashTitle">⛵ 우리 반 성장 나침반</h1>
+          <p>오늘의 한 걸음이 보물섬으로 가는 항해예요 🗺️</p>
+          <div id="cheerBanner" style="display:none; margin: 12px auto 0; max-width: 640px; background: #fff8e6; border: 2px dashed #ffd166; border-radius: 14px; padding: 10px 16px; font-size: clamp(15px, 2.3vw, 18px); color: #92400e; font-weight: 700;"></div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; gap: 8px; flex-wrap: wrap;">
+          <h3 style="margin: 0; font-weight: 800;">🧭 진행 중인 항해</h3>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn btn-secondary" style="width: auto; margin:0; padding: 10px 18px; font-size: clamp(15px,2.4vw,18px);"
+              onclick="openHelp()">❓ 하는 방법</button>
+            <button class="btn" style="width: auto; margin:0; padding: 10px 20px; font-size: clamp(15px,2.4vw,18px);"
+              onclick="openGoalWizard()">⛵ 목표 세우기 +</button>
+          </div>
+        </div>
+
+        <!-- 학급 목표 (Common Goals) -->
+        <div id="commonGoalSection" class="teacher-dashboard-grid">
+           <!-- Rendered via JS -->
+        </div>
+
+        <!-- 개인 목표 (Individual Goals) -->
+        <div id="myGoalsList" class="teacher-dashboard-grid">
+          <p style="text-align:center; padding: 20px; color: var(--text-sub);">개인 목표를 불러오는 중입니다...</p>
+        </div>
+
+        <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 24px 0;">
+
+        <div class="collapse-header" onclick="toggleVirtueBoard()">
+          <h3 style="margin: 0;">🌟 도덕과 핵심 덕목 한눈에 보기</h3>
+          <span id="virtueToggleIcon" class="collapse-icon">펼치기 ▼</span>
+        </div>
+        <div id="competencyList" style="display: none; margin-top: 12px;">
+          <!-- JS로 채워짐 -->
+        </div>
+
+        <button class="btn btn-secondary" style="margin-top: 24px;" onclick="location.reload()">로그아웃</button>
+      </div>
+    </div>
+
+    <!-- Success Gallery (명예의 전당) -->
+    <div id="successGalleryView" class="view">
+      <div class="card">
+        <div class="header">
+          <span class="badge" style="background: #fef3c7; color: #92400e;">TREASURE!</span>
+          <h1>🏝️ 보물섬 (명예의 전당)</h1>
+          <p>내가 항해 끝에 찾아낸 보물들을 돌아보아요</p>
+        </div>
+
+        <div id="successGoalsList" class="teacher-dashboard-grid">
+          <!-- JS로 채워짐 -->
+        </div>
+
+        <button class="btn btn-secondary" style="margin-top: 24px;" onclick="location.reload()">로그아웃</button>
+      </div>
+    </div>
+
+    <!-- Side Navigation Menu -->
+    <div id="sideNav" class="side-tabs" style="display:none;">
+      <div class="side-tab active" id="tab-dashboard" onclick="switchToTab('dashboard')">목표 세우기 및 실천</div>
+      <div class="side-tab" id="tab-gallery" onclick="switchToTab('gallery')">나의 성장 기록(성공/중단)</div>
+    </div>
+
+    <!-- Teacher View -->
+    <div id="teacherView" class="view" style="max-width: 1000px; margin: 0 auto;">
+      <div class="card">
+        <div class="header">
+          <h1>⚙️ 대시보드 및 관리</h1>
+          <p>진행 중인 목표를 학생별·날짜별로 확인하세요. 자세한 데이터는 시트에서 관리해요. <span style="font-size:12px; color:#94a3b8; font-weight:700;">· 레이아웃 v29</span></p>
+        </div>
+
+        <!-- 학급 목표 설정 영역 -->
+        <div class="teacher-tool-box" style="padding: 16px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 22px;">📢</span>
+              <h4 style="margin: 0; color: var(--text-main); font-size: clamp(17px,2.6vw,20px); font-weight: 900;">학급 목표 관리</h4>
+            </div>
+            <button class="btn" style="width: auto; margin: 0; padding: 10px 18px; font-size: clamp(15px,2.4vw,18px);"
+              onclick="openCommonGoalWizard()">학급 목표 추가 +</button>
+          </div>
+          
+          <div id="teacherCommonGoalsList" style="margin-top: 10px; border-top: 1px solid #eee; padding-top: 10px;">
+            <!-- 진행중인 학급 목표 목록 -->
+          </div>
+        </div>
+
+        <div class="teacher-nav-tabs">
+          <div class="teacher-nav-tab active" id="btn-tab-ongoing" onclick="switchTeacherTab('ongoing')">🧭 개인목표 현황</div>
+          <div class="teacher-nav-tab" id="btn-tab-class" onclick="switchTeacherTab('class')">🚢 학급목표 현황</div>
+        </div>
+
+        <div class="teacher-tool-box" style="margin-bottom: 20px; padding: 12px; border-radius: 12px; background: #fff; border: 1px solid #e2e8f0;">
+          <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+            <div style="display: flex; gap: 8px; align-items: center; flex: 1; min-width: 200px;">
+              <span style="font-size: 16px;">👤</span>
+              <select id="teacherStudentFilter" onchange="filterTeacherGoals()"
+                style="flex: 1; padding: 12px 14px; border-radius: 12px; border: 2px solid #e2e8f0; font-size: clamp(15px,2.4vw,18px);">
+                <option value="">전체 학생 보기</option>
+              </select>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center; flex: 1; min-width: 200px;">
+              <span style="font-size: 16px;">📅</span>
+              <input type="date" id="teacherDateFilter" onchange="filterTeacherGoals()"
+                style="flex: 1; padding: 12px 14px; border-radius: 12px; border: 2px solid #e2e8f0; font-size: clamp(15px,2.4vw,18px);">
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 8px; margin-bottom: 20px;">
+          <button class="btn btn-secondary" style="flex: 1; margin: 0;" onclick="loadTeacherDashboard()">새로고침 🔄</button>
+        </div>
+
+        <div id="teacherDashboardList" class="teacher-dashboard-grid">
+          <p style="text-align:center; color: var(--text-sub); padding: 40px 0;">데이터를 불러오는 중입니다...</p>
+        </div>
+
+        <button class="btn btn-secondary" style="margin-top: 24px;" onclick="location.reload()">관리자 종료</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+/* ============================================================
+   삼중 모드 통신 계층 (GEG 화성)
+   - Apps Script 안에서 열리면: 원래 google.script.run 그대로 사용
+   - 깃허브 학생 링크(#c=주소): JSONP로 선생님 시트에 연결
+   - 그 외(깃허브 단독): 체험 모드. 이 기기에만 저장하고 이어하기
+   기존 호출 코드(google.script.run.xxx)는 그대로 두고,
+   깃허브에서만 window.google 을 대체 객체로 만들어 라우팅한다.
+   ============================================================ */
+(function () {
+  var IS_APPS_SCRIPT = (typeof google !== 'undefined') && google.script && google.script.run;
+  if (IS_APPS_SCRIPT) { window.__APP_MODE__ = 'native'; return; } // 네이티브면 손대지 않음
+
+  // ---- 모드 감지 ----
+  var STORE_KEY = 'compass_exec';
+  var execUrl = '', linkMode = false, connected = false;
+  (function () {
+    var m = (location.hash || '').match(/[#&]c=([^&]+)/);
+    if (m) { try { execUrl = decodeURIComponent(m[1]); } catch (e) { execUrl = m[1]; } linkMode = true; connected = !!execUrl; return; }
+    try { var v = localStorage.getItem(STORE_KEY); if (v) { execUrl = v; connected = true; } } catch (e) {}
+  })();
+  window.__APP_MODE__ = connected ? 'connected' : 'demo';
+  window.__APP_LINKMODE__ = linkMode;
+  window.__setExecUrl__ = function (u) { execUrl = u || ''; connected = !!execUrl; try { u ? localStorage.setItem(STORE_KEY, u) : localStorage.removeItem(STORE_KEY); } catch (e) {} };
+  window.__getExecUrl__ = function () { return execUrl; };
+
+  // ---- JSONP: 다른 도메인의 선생님 시트 호출 ----
+  var _sq = 0;
+  function jsonp(fn, args) {
+    return new Promise(function (res, rej) {
+      if (!execUrl) { rej(new Error('연결된 시트가 없습니다.')); return; }
+      var cb = '_compass' + (++_sq) + 'x' + Date.now();
+      var s = document.createElement('script');
+      var t = setTimeout(function () { done(); rej(new Error('시간 초과')); }, 15000);
+      function done() { clearTimeout(t); try { delete window[cb]; } catch (e) { window[cb] = undefined; } if (s.parentNode) s.parentNode.removeChild(s); }
+      window[cb] = function (d) { done(); if (d && d.__error) rej(new Error(d.__error)); else res(d); };
+      s.onerror = function () { done(); rej(new Error('연결 실패')); };
+      s.src = execUrl + (execUrl.indexOf('?') >= 0 ? '&' : '?')
+        + 'callback=' + cb + '&fn=' + encodeURIComponent(fn)
+        + '&args=' + encodeURIComponent(JSON.stringify(args || []));
+      document.head.appendChild(s);
+    });
+  }
+
+  // ============ 체험(데모) 모드 데이터 계층 ============
+  // 서버의 시트(학생/목표/역량/공동/공동진행/설정)를 이 기기(localStorage)에
+  // 그대로 재현한다. 서버 함수와 같은 규칙으로 읽고 쓴다.
+  var DKEY = 'compass_demo_v1';
+  var COMPETENCIES = [{"학년군": "3-4학년", "영역": "자신과의 관계", "덕목": "자기 존중", "설명": "나 자신의 소중함을 알고 스스로를 아끼며 사랑하는 태도"}, {"학년군": "3-4학년", "영역": "자신과의 관계", "덕목": "정직", "설명": "거짓 없이 바르게 말하고 행동하며 도덕적 가치를 지키는 자세"}, {"학년군": "3-4학년", "영역": "자신과의 관계", "덕목": "성실", "설명": "정성을 다해 꾸준히 노력하며 도덕적 실천 의지를 다지는 태도"}, {"학년군": "5-6학년", "영역": "자신과의 관계", "덕목": "자주", "설명": "타인에게 의존하지 않고 주체적으로 삶을 이끌어가는 태도"}, {"학년군": "5-6학년", "영역": "자신과의 관계", "덕목": "성찰", "설명": "자신의 행동을 되돌아보고 점검하며 스스로를 다스리는 자세"}, {"학년군": "5-6학년", "영역": "자신과의 관계", "덕목": "도덕적 성장", "설명": "자신의 적성을 탐색하고 지속적으로 더 나은 사람이 되려는 지향"}, {"학년군": "3-4학년", "영역": "타인과의 관계", "덕목": "효·우애", "설명": "부모님을 공경하고 형제자매와 우애 있게 지내는 화목한 태도"}, {"학년군": "3-4학년", "영역": "타인과의 관계", "덕목": "예절·협동", "설명": "친구와 이웃에게 예의를 지키고 서로 힘을 합쳐 도와주는 자세"}, {"학년군": "3-4학년", "영역": "타인과의 관계", "덕목": "배려·공감", "설명": "타인의 감정을 이해하고 아픔에 공감하며 따뜻하게 대하는 마음"}, {"학년군": "5-6학년", "영역": "타인과의 관계", "덕목": "존중", "설명": "나와 다른 생각과 가치를 인정하고 다양성을 포용하는 자세"}, {"학년군": "5-6학년", "영역": "타인과의 관계", "덕목": "봉사", "설명": "대가 없이 타인과 공동체를 위해 마음과 힘을 보태는 나눔의 태도"}, {"학년군": "5-6학년", "영역": "타인과의 관계", "덕목": "정의·윤리", "설명": "공정하게 관계를 맺고 인공지능 등 새로운 환경의 원칙을 지키는 의지"}, {"학년군": "3-4학년", "영역": "사회·공동체와의 관계", "덕목": "공정", "설명": "사회 규칙과 질서를 지키며 모두에게 공평하고 바르게 행동하는 태도"}, {"학년군": "3-4학년", "영역": "사회·공동체와의 관계", "덕목": "정보윤리", "설명": "디지털 공간에서 예절을 지키고 올바른 정보 문화를 만드는 자세"}, {"학년군": "3-4학년", "영역": "사회·공동체와의 관계", "덕목": "통일 의지", "설명": "남북한의 평화적 통일 필요성을 알고 관심을 가지는 마음"}, {"학년군": "5-6학년", "영역": "사회·공동체와의 관계", "덕목": "인권 존중", "설명": "모든 사람의 천부적 권리를 이해하고 차별 없이 대하는 태도"}, {"학년군": "5-6학년", "영역": "사회·공동체와의 관계", "덕목": "정의", "설명": "법과 정의를 수호하며 공동체의 책임을 다하는 정의로운 자세"}, {"학년군": "5-6학년", "영역": "사회·공동체와의 관계", "덕목": "인류애", "설명": "지구촌 문제에 공감하고 세계 시민으로서 인류의 평화를 사랑하는 마음"}, {"학년군": "3-4학년", "영역": "자연과의 관계", "덕목": "생명 존중", "설명": "모든 생명의 소중함을 깨닫고 살아있는 생명을 아끼는 태도"}, {"학년군": "3-4학년", "영역": "자연과의 관계", "덕목": "생태 감수성", "설명": "자연의 아름다움을 느끼며 자연과 조화롭게 살아가려는 정서"}, {"학년군": "5-6학년", "영역": "자연과의 관계", "덕목": "환경 위기 극복", "설명": "지구 환경 문제의 심각성을 알고 이를 해결하기 위해 노력하는 자세"}, {"학년군": "5-6학년", "영역": "자연과의 관계", "덕목": "지속가능한 삶", "설명": "미래 세대를 배려하며 자연과 공존하는 책임감 있는 생활 태도"}];
+
+  function demoDefault() {
+    var students = [];
+    for (var i = 1; i <= 30; i++) students.push({ '아이디': String(i), '이름': '학생' + i });
+    return {
+      설정: [
+        { '항목': '교사비밀번호', '값': '1234' },
+        { '항목': '학년군', '값': '전체' },
+        { '항목': '축하효과', '값': '켬' },
+        { '항목': '하루실천제한', '값': '켬' },
+        { '항목': '진행목표최대', '값': '제한 없음' },
+        { '항목': '학급이름', '값': '체험반' },
+        { '항목': '응원한마디', '값': '오늘도 한 걸음! 🌱' }
+      ],
+      학생: students,   // 아이디/이름 (예시 이름은 그대로 체험용)
+      목표: [],         // 학생 개인 목표 (행 단위)
+      공동: [],         // 공동목표목록
+      공동진행: []      // 학급목표실천 로그
+    };
+  }
+  function demoLoad() {
+    try { var r = localStorage.getItem(DKEY); if (r) return JSON.parse(r); } catch (e) {}
+    var d = demoDefault(); demoSave(d); return d;
+  }
+  function demoSave(d) { try { localStorage.setItem(DKEY, JSON.stringify(d)); } catch (e) {} }
+  var DB = demoLoad();
+
+  // ---- 날짜 유틸 (서버 todayKr_/dateKey_/parseDates_ 재현) ----
+  function todayKr() { var d = new Date(); return d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.'; }
+  function nowStamp() {
+    var d = new Date(), p = function (n) { return n < 10 ? '0' + n : '' + n; };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  }
+  function dateKey(s) { var m = String(s || '').match(/(\d{4})[.\-\s]+(\d{1,2})[.\-\s]+(\d{1,2})/); return m ? Number(m[1]) * 10000 + Number(m[2]) * 100 + Number(m[3]) : 0; }
+  function parseDates(s) { return String(s || '').split(',').map(function (x) { return x.trim(); }).filter(function (x) { return dateKey(x) > 0; }).sort(function (a, b) { return dateKey(a) - dateKey(b); }); }
+  function goalSchedule(g) {
+    var dates = parseDates(g['실천일']); if (dates.length > 0) return dates;
+    var n = Number(g['목표횟수']) || 10;
+    var m = String(g['일시'] || '').match(/(\d{4})-(\d{2})-(\d{2})/);
+    var start = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date();
+    var out = [], d = new Date(start.getTime());
+    while (out.length < n && out.length < 60) { out.push(d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.'); d = new Date(d.getTime() + 86400000); }
+    return out;
+  }
+  function gradeNums(s) { var m = String(s || '').match(/\d+/g); return m ? m.map(Number) : []; }
+  function getSetting(labels) { for (var i = 0; i < DB.설정.length; i++) { var k = String(DB.설정[i]['항목']).replace(/\s+/g, ''); if (labels.indexOf(k) !== -1) return String(DB.설정[i]['값']).trim(); } return ''; }
+  function appSettings() {
+    return {
+      className: getSetting(['학급이름', '반이름', '학급명']),
+      cheer: getSetting(['응원한마디', '응원문구', '선생님한마디']),
+      confetti: getSetting(['축하효과']) || '켬',
+      dailyLimit: getSetting(['하루실천제한', '하루1회제한']) || '켬',
+      maxGoals: getSetting(['진행목표최대', '목표최대개수']) || '제한 없음'
+    };
+  }
+  function teacherPin() { var v = getSetting(['교사비밀번호', '비밀번호', '암호', 'pin', '교사pin']); return v || '1234'; }
+  function rosterList() {
+    return DB.학생.filter(function (s) { return String(s['아이디']).trim() !== '' && String(s['이름']).trim() !== ''; })
+      .map(function (s) { return { id: String(s['아이디']).trim(), name: String(s['이름']).trim() }; })
+      .sort(function (a, b) { var na = parseInt(a.id, 10), nb = parseInt(b.id, 10); if (!isNaN(na) && !isNaN(nb)) return na - nb; return a.id.localeCompare(b.id, 'ko'); });
+  }
+  function lookupName(id) { var r = rosterList(); for (var i = 0; i < r.length; i++) if (r[i].id === String(id).trim()) return r[i].name; return id; }
+  function competencies() {
+    var all = COMPETENCIES.slice();
+    var setting = gradeNums(getSetting(['학년군', '학년', '우리반학년', '대상학년']));
+    if (setting.length === 0) return all;
+    var f = all.filter(function (r) { return gradeNums(r['학년군']).some(function (n) { return setting.indexOf(n) !== -1; }); });
+    return f.length > 0 ? f : all;
+  }
+  // 목표 행에 _row(배열 인덱스+2)를 부여해 서버 rowIndex 규칙과 맞춘다
+  function goalsWithRow() { return DB.목표.map(function (g, i) { var o = {}; for (var k in g) o[k] = g[k]; o._row = i + 2; return o; }); }
+  function studentGoals(id) { return goalsWithRow().filter(function (g) { return String(g['아이디']).trim() === String(id).trim() && String(g['목표']).trim() !== ''; }); }
+  function commonGoals() { return DB.공동.map(function (g, i) { var o = {}; for (var k in g) o[k] = g[k]; o._row = i + 2; return o; }).filter(function (g) { return String(g['상태']).trim() !== '삭제' && String(g['목표']).trim() !== ''; }); }
+  function commonForStudent(id) {
+    var goals = commonGoals();
+    var prog = DB.공동진행.filter(function (p) { return String(p['아이디']).trim() === String(id).trim(); });
+    return goals.map(function (g) {
+      var rows = prog.filter(function (p) { return String(p['목표ID']).trim() === String(g['목표ID']).trim(); });
+      var dates = goalSchedule(g);
+      return { goalId: g['목표ID'], text: g['목표'], targetCount: Number(g['목표횟수']) || 10, count: rows.length,
+        lastDate: rows.length ? rows[rows.length - 1]['일시'] : '', startDate: String(g['일시'] || '').substring(0, 10),
+        dates: dates, todayScheduled: dates.indexOf(todayKr()) !== -1 };
+    });
+  }
+
+  // ============ 데모 서버 함수 (서버 로직 재현) ============
+  var DEMO = {
+    checkTeacherLogin: function (pin) { return String(pin).trim() === teacherPin(); },
+    getStudentRoster: function () { return rosterList(); },
+    getCompetencies: function () { return competencies(); },
+    studentLogin: function (id) {
+      id = String(id).trim();
+      var found = null;
+      for (var i = 0; i < DB.학생.length; i++) if (String(DB.학생[i]['아이디']).trim() === id) { found = DB.학생[i]; break; }
+      if (!found) return { success: false, message: '등록되지 않은 아이디예요. 선생님께 확인해 주세요.' };
+      return { success: true, studentName: found['이름'], initialData: DEMO.getInitialStudentData(id) };
+    },
+    getInitialStudentData: function (id) {
+      id = String(id).trim();
+      return { competencies: competencies(), goals: studentGoals(id), commonGoals: commonForStudent(id), settings: appSettings() };
+    },
+    saveStudentGoal: function (id, payload) {
+      id = String(id).trim();
+      var maxG = parseInt(appSettings().maxGoals, 10);
+      if (!isNaN(maxG) && maxG > 0) {
+        var on = studentGoals(id).filter(function (g) { return String(g['상태']).trim() === '진행중'; }).length;
+        if (on >= maxG) return { success: false, message: '진행 중인 목표는 ' + maxG + '개까지 만들 수 있어요. 먼저 지금 목표를 완성해 볼까요? 💪' };
+      }
+      var target = parseInt(payload.targetCount, 10) || 10;
+      DB.목표.push({ '아이디': id, '이름': lookupName(id), '학년군': payload.gradeGroup || '', '영역': payload.domain || '',
+        '덕목': payload.virtue || '', '목표': payload.goalText || '', '목표횟수': target, '실천횟수': 0, '상태': '진행중', '일시': nowStamp(), '최종실천일': '' });
+      demoSave(DB); return { success: true };
+    },
+    updateGoalStatus: function (rowIndex, status) { var g = DB.목표[rowIndex - 2]; if (g) { g['상태'] = status; demoSave(DB); } return { success: true }; },
+    updateGoalInfo: function (rowIndex, newText, newTarget) { var g = DB.목표[rowIndex - 2]; if (g) { g['목표'] = newText; g['목표횟수'] = parseInt(newTarget, 10) || 10; demoSave(DB); } return { success: true }; },
+    toggleGoalPractice: function (rowIndex, isAdd, memo) {
+      var g = DB.목표[rowIndex - 2]; if (!g) return { success: false, message: '목표를 찾을 수 없어요.' };
+      var count = Number(g['실천횟수']) || 0, target = Number(g['목표횟수']) || 10;
+      if (isAdd) {
+        if (appSettings().dailyLimit !== '끔' && String(g['최종실천일']).trim() === todayKr())
+          return { success: true, count: count, status: (count >= target) ? '성공' : '진행중', duplicated: true };
+        count += 1; g['실천횟수'] = count; g['최종실천일'] = todayKr();
+        if (count >= target) g['상태'] = '성공';
+        demoSave(DB); return { success: true, count: count, status: (count >= target) ? '성공' : '진행중' };
+      } else {
+        count = Math.max(0, count - 1); g['실천횟수'] = count; g['상태'] = '진행중'; demoSave(DB);
+        return { success: true, count: count, status: '진행중' };
+      }
+    },
+    teacherUpdateStudentGoal: function (pin, rowIndex, newText, newTarget) {
+      if (!DEMO.checkTeacherLogin(pin)) return { success: false, message: '비밀번호가 달라요.' };
+      var g = DB.목표[rowIndex - 2]; if (!g) return { success: false, message: '잘못된 목표입니다.' };
+      var text = String(newText || '').trim(), target = parseInt(newTarget, 10);
+      if (!text) return { success: false, message: '목표 내용을 입력해 주세요.' };
+      if (isNaN(target) || target < 3 || target > 20) return { success: false, message: '목표 횟수는 3에서 20 사이로 정해 주세요.' };
+      var count = Number(g['실천횟수']) || 0;
+      if (target < count) return { success: false, message: '이미 ' + count + '번 실천했어요. 목표 횟수는 그보다 작게 줄일 수 없어요.' };
+      g['목표'] = text; g['목표횟수'] = target; g['상태'] = (count >= target) ? '성공' : '진행중';
+      demoSave(DB); return { success: true, count: count, target: target, status: g['상태'] };
+    },
+    getAllStudentGoals: function (pin) { if (!DEMO.checkTeacherLogin(pin)) throw new Error('비밀번호가 달라요.'); return goalsWithRow().filter(function (g) { return String(g['목표']).trim() !== ''; }); },
+    getCommonGoals: function () { return commonGoals(); },
+    getCommonGoalsForTeacher: function () {
+      var goals = commonGoals();
+      var total = DB.학생.filter(function (s) { return String(s['아이디']).trim() !== ''; }).length;
+      var progress = DB.공동진행, sets = {};
+      progress.forEach(function (p) { var key = String(p['목표ID']).trim() + '|' + String(p['일시']).trim(); (sets[key] = sets[key] || {})[String(p['아이디']).trim()] = true; });
+      return goals.map(function (g) {
+        var dates = goalSchedule(g);
+        var doneStudents = {};
+        progress.forEach(function (p) { if (String(p['목표ID']).trim() === String(g['목표ID']).trim()) doneStudents[String(p['아이디']).trim()] = (doneStudents[String(p['아이디']).trim()] || 0) + 1; });
+        return { rowIndex: g._row, goalId: g['목표ID'], text: g['목표'], targetCount: Number(g['목표횟수']) || 10,
+          dates: dates, total: total, doneCount: Object.keys(doneStudents).length };
+      });
+    },
+    setCommonGoals: function (pin, goals) {
+      if (!DEMO.checkTeacherLogin(pin)) return { success: false, message: '비밀번호가 달라요.' };
+      (goals || []).forEach(function (g) {
+        if (!g || !String(g.text).trim()) return;
+        var goalId = 'CG' + new Date().getTime() + Math.floor(Math.random() * 1000);
+        var dates = parseDates((g.dates || []).join(', '));
+        var target = dates.length > 0 ? dates.length : (parseInt(g.targetCount, 10) || 10);
+        DB.공동.push({ '목표ID': goalId, '목표': g.text, '목표횟수': target, '상태': '진행중', '일시': nowStamp(), '실천일': dates.join(', ') });
+      });
+      demoSave(DB); return { success: true };
+    },
+    updateCommonGoal: function (pin, rowIndex, newText, newDates) {
+      if (!DEMO.checkTeacherLogin(pin)) return { success: false, message: '비밀번호가 달라요.' };
+      var g = DB.공동[rowIndex - 2]; if (!g) return { success: false, message: '잘못된 목표입니다.' };
+      var text = String(newText || '').trim(); if (!text) return { success: false, message: '목표 내용을 입력해 주세요.' };
+      var dates = parseDates((newDates || []).join(', '));
+      if (dates.length < 3 || dates.length > 20) return { success: false, message: '실천할 날을 3일에서 20일 사이로 골라 주세요.' };
+      g['목표'] = text; g['목표횟수'] = dates.length; g['실천일'] = dates.join(', '); demoSave(DB); return { success: true };
+    },
+    deleteCommonGoal: function (pin, rowIndex) {
+      if (!DEMO.checkTeacherLogin(pin)) return { success: false, message: '비밀번호가 달라요.' };
+      var g = DB.공동[rowIndex - 2]; if (g) { g['상태'] = '삭제'; demoSave(DB); } return { success: true };
+    },
+    toggleCommonGoalPractice: function (id, goalId, isAdd, memo) {
+      id = String(id).trim(); goalId = String(goalId).trim();
+      if (isAdd) {
+        var goal = null, all = commonGoals();
+        for (var gi = 0; gi < all.length; gi++) if (String(all[gi]['목표ID']).trim() === goalId) { goal = all[gi]; break; }
+        if (goal) {
+          var sched = goalSchedule(goal), today = todayKr();
+          if (sched.length > 0 && sched.indexOf(today) === -1) {
+            var next = ''; for (var di = 0; di < sched.length; di++) if (dateKey(sched[di]) > dateKey(today)) { next = sched[di]; break; }
+            return { success: false, message: next ? '오늘은 이 학급 목표의 실천 날이 아니에요. 다음 실천 날: ' + next + ' ⛵' : '이 학급 목표의 실천 기간이 끝났어요. 선생님께 확인해 주세요!' };
+          }
+        }
+        if (appSettings().dailyLimit !== '끔') {
+          var t2 = todayKr();
+          var dup = DB.공동진행.some(function (p) { return String(p['아이디']).trim() === id && String(p['목표ID']).trim() === goalId && String(p['일시']).trim() === t2; });
+          if (dup) return { success: true, duplicated: true };
+        }
+        DB.공동진행.push({ '아이디': id, '목표ID': goalId, '일시': todayKr(), '소감': memo || '', '이름': lookupName(id), '목표 내용': (function () { var a = commonGoals(); for (var i = 0; i < a.length; i++) if (String(a[i]['목표ID']).trim() === goalId) return a[i]['목표']; return goalId; })() });
+        demoSave(DB); return { success: true };
+      } else {
+        for (var i = DB.공동진행.length - 1; i >= 0; i--) { if (String(DB.공동진행[i]['아이디']).trim() === id && String(DB.공동진행[i]['목표ID']).trim() === goalId) { DB.공동진행.splice(i, 1); break; } }
+        demoSave(DB); return { success: true };
+      }
+    },
+    getCommonGoalStats: function (pin) {
+      if (!DEMO.checkTeacherLogin(pin)) throw new Error('비밀번호가 달라요.');
+      var goals = commonGoals().map(function (g) { return { id: g['목표ID'], text: g['목표'], targetCount: Number(g['목표횟수']) || 10 }; });
+      var students = DB.학생.filter(function (s) { return String(s['아이디']).trim() !== ''; }).map(function (s) { return { id: String(s['아이디']).trim(), name: s['이름'] }; });
+      var stats = {};
+      DB.공동진행.forEach(function (p) { var key = String(p['아이디']).trim() + '_' + String(p['목표ID']).trim(); stats[key] = (stats[key] || 0) + 1; });
+      return { students: students, goals: goals, stats: stats };
+    },
+    getTeacherDashboardData: function (pin) {
+      if (!DEMO.checkTeacherLogin(pin)) throw new Error('비밀번호가 달라요.');
+      return { roster: rosterList(), goals: DEMO.getAllStudentGoals(pin), classBox: DEMO.getCommonGoalsForTeacher() };
+    },
+    getSuccessList: function () { return goalsWithRow().filter(function (g) { return String(g['상태']).trim() === '성공'; }); },
+    updateStudentList: function (pin, text) {
+      if (!DEMO.checkTeacherLogin(pin)) return { success: false, message: '비밀번호가 달라요.' };
+      var lines = String(text || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+      DB.학생 = lines.map(function (ln, i) { var parts = ln.split(/[\t,]/).map(function (x) { return x.trim(); }); return parts.length >= 2 ? { '아이디': parts[0], '이름': parts[1] } : { '아이디': String(i + 1), '이름': parts[0] }; });
+      demoSave(DB); return { success: true };
+    },
+    getBuildInfo: function () { return { sig: 'GEGHS-DEEPE-2026', owner: 'GEG 화성(깊이 e끌림)', year: 2026 }; }
+  };
+
+  // ---- google.script.run 대체 객체 ----
+  // 기존 코드가 google.script.run.withSuccessHandler(f).함수() 로 매번 체이닝하므로
+  // run 에 접근할 때마다 콜백이 섞이지 않도록 새 러너를 준다.
+  function makeRunner() {
+    var okCb = null, errCb = null;
+    var runner = {
+      withSuccessHandler: function (f) { okCb = f; return runner; },
+      withFailureHandler: function (f) { errCb = f; return runner; },
+      withUserObject: function () { return runner; }
+    };
+    Object.keys(DEMO).forEach(function (name) {
+      runner[name] = function () {
+        var args = [].slice.call(arguments);
+        var route = connected
+          ? jsonp(name, args)
+          : new Promise(function (res, rej) { try { res(DEMO[name].apply(null, args)); } catch (e) { rej(e); } });
+        route.then(function (r) { if (okCb) okCb(r); }).catch(function (e) { if (errCb) errCb(e); else console.error(e); });
+      };
+    });
+    return runner;
+  }
+  window.google = {
+    script: {
+      get run() { return makeRunner(); },
+      host: { close: function () {} },
+      history: { setStateChangeHandler: function () {} }
+    }
+  };
+})();
+
+    let currentStudentId = "";    let teacherPinStored = "";
+    let allCompetencies = [];
+    let appSettings = {}; // 교사설정 시트에서 내려오는 앱 동작 설정
+    let studentDataCache = null; // 대시보드 데이터 캐시 (낙관적 갱신용)
+    let isSubmitting = false;    // 중복 클릭(중복 입력) 방지 플래그
+
+    // 시트와 같은 형식의 오늘 날짜 (예: 2026. 7. 5.)
+    function todayKrClient() {
+      return new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' })
+        .replace(/년 /g, '. ').replace(/월 /g, '. ').replace(/일/g, '.');
+    }
+
+    // 하루 실천 제한 설정: '끔'이면 하루에 여러 번 체크 가능
+    function isDailyLimitOn() {
+      return !(appSettings && appSettings.dailyLimit === '끔');
+    }
+
+    // 학급 이름·응원 한마디를 대시보드에 반영
+    function applyAppSettings() {
+      const title = document.getElementById('dashTitle');
+      if (title) {
+        title.innerText = appSettings.className
+          ? `⛵ ${appSettings.className} 성장 나침반`
+          : '⛵ 우리 반 성장 나침반';
+      }
+      const banner = document.getElementById('cheerBanner');
+      if (banner) {
+        if (appSettings.cheer) {
+          banner.innerText = `💌 선생님의 한마디: ${appSettings.cheer}`;
+          banner.style.display = 'block';
+        } else {
+          banner.style.display = 'none';
+        }
+      }
+    }
+    let wizardData = { grade: '', domain: '', virtue: '', desc: '' };
+    
+    // 교사용 캐시 데이터
+    let teacherGoalsCache = [];
+    let teacherRosterCache = [];
+    let classStatsCache = null; // 학급목표 현황 탭 캐시 (null = 아직 안 불러옴)
+    let currentTeacherTab = 'ongoing';
+    let teacherCardGoals = {}; // 카드별(학생별) 목표 목록 캐시 (드롭다운용)
+
+    function showLoading(show) {
+      document.getElementById('loading').style.display = show ? 'flex' : 'none';
+    }
+
+    function switchView(viewId) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById(viewId).classList.add('active');
+    }
+
+    function closeModals() {
+      document.querySelectorAll('.modal').forEach(m => m.style.display = 'none');
+    }
+
+    function openGoalWizard() {
+      wizardData = { grade: '', domain: '', virtue: '', desc: '' };
+
+      const gradeSelect = document.getElementById('gradeSelect');
+      const domainSelect = document.getElementById('domainSelect');
+      const virtueSelect = document.getElementById('virtueSelect');
+
+      gradeSelect.innerHTML = '<option value="">학년군 선택</option>';
+      domainSelect.innerHTML = '<option value="">영역 선택</option>';
+      virtueSelect.innerHTML = '<option value="">덕목 선택</option>';
+
+      domainSelect.disabled = true;
+      virtueSelect.disabled = true;
+      document.getElementById('virtueDescBox').style.display = 'none';
+      document.getElementById('goalInputGroup').style.display = 'none';
+      document.getElementById('saveGoalBtn').disabled = true;
+      document.getElementById('goalInput').value = '';
+
+      const grades = [...new Set(allCompetencies.map(c => c['학년군']))];
+      grades.forEach(g => {
+        const option = document.createElement('option');
+        option.value = g;
+        option.innerText = g;
+        gradeSelect.appendChild(option);
+      });
+
+      // 선생님이 학년을 설정해 둔 경우(학년군이 하나뿐이면) 자동 선택해서 한 단계 줄여줌
+      if (grades.length === 1) {
+        gradeSelect.value = grades[0];
+        onGradeChange();
+      }
+
+      document.getElementById('goalWizardModal').style.display = 'flex';
+    }
+
+    function onGradeChange() {
+      const grade = document.getElementById('gradeSelect').value;
+      const domainSelect = document.getElementById('domainSelect');
+      const virtueSelect = document.getElementById('virtueSelect');
+
+      domainSelect.innerHTML = '<option value="">영역 선택</option>';
+      virtueSelect.innerHTML = '<option value="">덕목 선택</option>';
+      virtueSelect.disabled = true;
+      document.getElementById('virtueDescBox').style.display = 'none';
+      document.getElementById('goalInputGroup').style.display = 'none';
+      document.getElementById('saveGoalBtn').disabled = true;
+
+      if (grade) {
+        wizardData.grade = grade;
+        domainSelect.disabled = false;
+        const domains = [...new Set(allCompetencies.filter(c => c['학년군'] === grade).map(c => c['영역']))];
+        domains.forEach(d => {
+          const option = document.createElement('option');
+          option.value = d;
+          option.innerText = d;
+          domainSelect.appendChild(option);
+        });
+      } else {
+        domainSelect.disabled = true;
+      }
+    }
+
+    function onDomainChange() {
+      const domain = document.getElementById('domainSelect').value;
+      const virtueSelect = document.getElementById('virtueSelect');
+
+      virtueSelect.innerHTML = '<option value="">덕목 선택</option>';
+      document.getElementById('virtueDescBox').style.display = 'none';
+      document.getElementById('goalInputGroup').style.display = 'none';
+      document.getElementById('saveGoalBtn').disabled = true;
+
+      if (domain) {
+        wizardData.domain = domain;
+        virtueSelect.disabled = false;
+        const virtues = allCompetencies.filter(c => c['학년군'] === wizardData.grade && c['영역'] === domain);
+        virtues.forEach(v => {
+          const option = document.createElement('option');
+          option.value = v['덕목'];
+          option.innerText = v['덕목'];
+          virtueSelect.appendChild(option);
+        });
+      } else {
+        virtueSelect.disabled = true;
+      }
+    }
+
+    function onVirtueChange() {
+      const virtue = document.getElementById('virtueSelect').value;
+
+      if (virtue) {
+        wizardData.virtue = virtue;
+        const comp = allCompetencies.find(c => c['학년군'] === wizardData.grade && c['영역'] === wizardData.domain && c['덕목'] === virtue);
+        wizardData.desc = comp['설명'];
+
+        document.getElementById('selectedVirtueName').innerText = virtue;
+        document.getElementById('selectedVirtueDesc').innerText = wizardData.desc;
+        document.getElementById('virtueDescBox').style.display = 'block';
+
+        document.getElementById('goalInputGroup').style.display = 'block';
+        document.getElementById('saveGoalBtn').disabled = false;
+      } else {
+        document.getElementById('virtueDescBox').style.display = 'none';
+        document.getElementById('goalInputGroup').style.display = 'none';
+        document.getElementById('saveGoalBtn').disabled = true;
+      }
+    }
+
+    function handleTeacherLogin() {
+      const pin = document.getElementById('teacherPin').value;
+      showLoading(true);
+      google.script.run
+        .withSuccessHandler(success => {
+          showLoading(false);
+          if (success) {
+            teacherPinStored = pin;
+            closeModals();
+            switchView('teacherView');
+            loadTeacherDashboard();
+          } else {
+            alert('PIN 번호가 틀렸습니다.');
+          }
+        })
+        .checkTeacherLogin(pin);
+    }
+
+    function loadCommonGoalForTeacher() {
+      google.script.run
+        .withSuccessHandler(data => renderClassGoalBox(data))
+        .withFailureHandler(err => {
+          document.getElementById('teacherCommonGoalsList').innerHTML =
+            `<p style="font-size:14px; color:#e11d48; text-align:center; padding: 10px 0;">학급 목표를 불러오지 못했어요. 새로고침 해주세요. (${(err && err.message) || ''})</p>`;
+        })
+        .getCommonGoalsForTeacher();
+    }
+
+    function renderClassGoalBox(data) {
+        const list = document.getElementById('teacherCommonGoalsList');
+        const goals = (data && data.goals) || [];
+        const total = (data && data.total) || 0;
+        const schedule = (data && data.schedule) || {};
+        const today = (data && data.today) || '';
+
+        if (goals.length === 0) {
+          list.innerHTML = '<p style="font-size:15px; color: #94a3b8; text-align:center; padding: 10px 0;">진행 중인 학급 목표가 없습니다.</p>';
+          return;
+        }
+
+        // '2026. 7. 6.' → '7/6(월)' 표시용
+        const toChipLabel = (s) => {
+          const m = String(s).match(/(\d{4})[.\s]+(\d{1,2})[.\s]+(\d{1,2})/);
+          if (!m) return s;
+          const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+          const wd = ['일','월','화','수','목','금','토'][d.getDay()];
+          return `${m[2]}/${m[3]}(${wd})`;
+        };
+
+        list.innerHTML = goals.map(g => {
+          const gid = String(g['목표ID'] || '').trim();
+          const sch = schedule[gid] || { dates: [], counts: [] };
+          const dates = sch.dates || [];
+          const counts = sch.counts || [];
+          const range = dates.length
+            ? `${toChipLabel(dates[0])} ~ ${toChipLabel(dates[dates.length - 1])}`
+            : (String(g['일시'] || '').substring(0, 10) || '날짜 없음');
+
+          // 도전 시작일부터 목표 횟수만큼의 실천 날짜별 실행률 칩
+          const strip = dates.map((d, i) => {
+            const n = counts[i] || 0;
+            const pct = total ? Math.round((n / total) * 100) : 0;
+            const isToday = d === today;
+            return `
+              <div class="week-chip ${isToday ? 'today' : ''}" title="${d}">
+                <span class="wc-day">${toChipLabel(d)}</span>
+                <b class="wc-count">${n}/${total}</b>
+                <em class="wc-pct">${pct}%</em>
+              </div>
+            `;
+          }).join('');
+
+          const datesStr = String(g['실천일'] || '').replace(/'/g, "\\'");
+          return `
+          <div style="padding: 14px 16px; background: white; border-radius: 14px; border: 1px solid #eef2f7; margin-bottom: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <div style="flex: 1; min-width: 180px; font-size: clamp(16px,2.4vw,19px); color: #334155; font-weight: 600; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <span style="font-weight: 900; color: var(--primary);">[${g['목표횟수']}회]</span>
+                <span class="date-chip ocean">📅 ${range}</span>
+                <span>${g['목표']}</span>
+              </div>
+              <button onclick="openTeacherEditClass(${g._row}, '${String(g['목표']).replace(/'/g, "\\'")}', '${datesStr}')" style="padding: 8px 14px; font-size: clamp(13px,2vw,15px); font-weight: 800; background: #eef4f9; color: var(--primary-hover); border: none; border-radius: 10px; cursor: pointer;">수정</button>
+              <button onclick="handleDeleteCommonGoal(${g._row})" style="padding: 8px 14px; font-size: clamp(13px,2vw,15px); font-weight: 800; background: #fff1f2; color: #e11d48; border: none; border-radius: 10px; cursor: pointer;">삭제</button>
+            </div>
+            <div class="week-strip">
+              <span class="week-strip-label">날짜별 실행률</span>
+              ${strip}
+            </div>
+            ${(() => {
+              const fin = sch.finishers || [];
+              if (fin.length === 0) return '';
+              const shown = fin.slice(0, 10).join(', ');
+              const more = fin.length > 10 ? ` 외 ${fin.length - 10}명` : '';
+              const pct = total ? Math.round((fin.length / total) * 100) : 0;
+              return `
+                <div class="class-fame-strip">
+                  🏆 <b>학급 명예의 전당</b>
+                  <span class="cf-count">${fin.length}/${total}명 완주 (${pct}%)</span>
+                  <span class="cf-names">${shown}${more}</span>
+                </div>`;
+            })()}
+          </div>
+        `;
+        }).join('');
+    }
+
+    // ── 교사용 목표 수정 (개인/학급 공용) ──
+    let teacherEditCtx = null; // {mode:'student'|'class', rowIndex, count}
+
+    function openTeacherEditStudent(rowIndex, text, target, count) {
+      teacherEditCtx = { mode: 'student', rowIndex: rowIndex, count: Number(count) || 0 };
+      document.getElementById('teacherEditTargetWrap').style.display = 'block';
+      document.getElementById('teacherEditCalWrap').style.display = 'none';
+      document.getElementById('teacherEditTitle').innerText = '학생 목표 수정';
+      document.getElementById('teacherEditSub').innerText = '시트의 [학생목표] 탭과 바로 연동됩니다.';
+      document.getElementById('teacherEditHint').innerText = `(현재 ${count}회 실천, 그보다 작게는 못 줄여요)`;
+      document.getElementById('teacherEditText').value = text;
+      document.getElementById('teacherEditTarget').value = target;
+      document.getElementById('teacherEditModal').style.display = 'flex';
+    }
+
+    function openTeacherEditClass(rowIndex, text, datesStr) {
+      teacherEditCtx = { mode: 'class', rowIndex: rowIndex };
+      document.getElementById('teacherEditTitle').innerText = '학급 목표 수정';
+      document.getElementById('teacherEditSub').innerText = '시트의 [공동목표목록] 탭과 바로 연동됩니다. 달력에서 실천할 날을 고치세요.';
+      document.getElementById('teacherEditText').value = text;
+      // 학급 목표는 횟수 입력 대신 달력으로
+      document.getElementById('teacherEditTargetWrap').style.display = 'none';
+      document.getElementById('teacherEditCalWrap').style.display = 'block';
+      const preset = String(datesStr || '').split(',').map(s => s.trim()).filter(Boolean);
+      renderPickCalendars('teCalendars', 'tePicked', preset);
+      document.getElementById('teacherEditModal').style.display = 'flex';
+    }
+
+    function submitTeacherEdit() {
+      if (!teacherEditCtx) return;
+      const text = document.getElementById('teacherEditText').value.trim();
+      if (!text) return showToast('목표 내용을 입력해 주세요! ✏️');
+
+      let target = 0;
+      if (teacherEditCtx.mode === 'student') {
+        target = parseInt(document.getElementById('teacherEditTarget').value, 10);
+        if (isNaN(target) || target < 3 || target > 20) return showToast('목표 횟수는 3에서 20 사이로 정해요! ✏️');
+        if (target < teacherEditCtx.count) {
+          return showToast(`이미 ${teacherEditCtx.count}번 실천했어요. 그보다 작게는 못 줄여요.`);
+        }
+      } else {
+        if (calSelected.size < 3 || calSelected.size > 20) return showToast('실천할 날을 3일에서 20일 사이로 골라 주세요! 📅');
+      }
+
+      const btn = document.getElementById('teacherEditSaveBtn');
+      btn.disabled = true;
+      showLoading(true);
+      const ctx = teacherEditCtx;
+
+      const onDone = (res) => {
+        showLoading(false); btn.disabled = false;
+        if (!res || !res.success) { showToast((res && res.message) || '수정하지 못했어요.'); return; }
+        closeModals();
+        showToast('목표를 수정했어요! ✨');
+        loadTeacherDashboard(); // 시트 재조회로 최신 반영
+      };
+      const onFail = () => { showLoading(false); btn.disabled = false; showToast('수정에 실패했어요. 다시 시도해 주세요.'); };
+
+      if (ctx.mode === 'student') {
+        google.script.run.withSuccessHandler(onDone).withFailureHandler(onFail)
+          .teacherUpdateStudentGoal(teacherPinStored, ctx.rowIndex, text, target);
+      } else {
+        google.script.run.withSuccessHandler(onDone).withFailureHandler(onFail)
+          .updateCommonGoal(teacherPinStored, ctx.rowIndex, text, [...calSelected]);
+      }
+    }
+
+    function handleDeleteCommonGoal(rowIndex) {
+      if (!confirm('학급 목표를 삭제(중단)하시겠습니까?')) return;
+      showLoading(true);
+      google.script.run.withSuccessHandler(res => {
+        showLoading(false);
+        if (res.success) loadCommonGoalForTeacher();
+      }).deleteCommonGoal(teacherPinStored, rowIndex);
+    }
+
+    // ── 학급 목표 달력 선택 ──
+    let calSelected = new Set();     // 'yyyy. M. d.' 형식
+    let calTargetIds = [];           // 달력을 그릴 컨테이너 id들
+    let calCountElId = '';           // 고른 날 수 표시 요소
+    let calMonthOffset = 0;          // 이번 달 기준으로 몇 달 뒤부터 볼지 (◀▶로 이동)
+
+    function dateToKr(d) {
+      return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.`;
+    }
+
+    // 이번 달 + 다음 달 두 개의 미니 달력을 그림 (지난 날만 잠금, 주말 포함 선택 가능)
+    // ◀ ▶ 화살표로 두 달씩 앞뒤로 이동 (과거 달로는 못 감)
+    function renderPickCalendars(containerId, countElId, preselected) {
+      calSelected = new Set(preselected || []);
+      calTargetIds = [containerId];
+      calCountElId = countElId;
+      calMonthOffset = 0;
+      redrawCalendars();
+    }
+
+    function shiftCalendar(delta) {
+      const next = calMonthOffset + delta;
+      if (next < 0) return; // 지난 달로는 이동하지 않음
+      calMonthOffset = next;
+      redrawCalendars();
+    }
+
+    function redrawCalendars() {
+      const container = document.getElementById(calTargetIds[0]);
+      if (!container) return;
+      const now = new Date();
+      const base = new Date(now.getFullYear(), now.getMonth() + calMonthOffset, 1);
+      const months = [base, new Date(base.getFullYear(), base.getMonth() + 1, 1)];
+
+      const title = `${months[0].getFullYear()}년 ${months[0].getMonth() + 1}월 – ${months[1].getFullYear()}년 ${months[1].getMonth() + 1}월`;
+      const nav = `
+        <div class="cal-nav">
+          <button type="button" class="cal-nav-btn ${calMonthOffset === 0 ? 'disabled' : ''}" ${calMonthOffset === 0 ? 'disabled' : ''} onclick="shiftCalendar(-1)">◀</button>
+          <span class="cal-nav-title">${title}</span>
+          <button type="button" class="cal-nav-btn" onclick="shiftCalendar(1)">▶</button>
+        </div>`;
+
+      container.innerHTML = nav + `<div class="cal-months">${months.map(m => buildMonthHtml(m)).join('')}</div>`;
+      const el = document.getElementById(calCountElId);
+      if (el) el.innerText = `고른 날: ${calSelected.size}일`;
+    }
+
+    function buildMonthHtml(monthDate) {
+      const y = monthDate.getFullYear(), m = monthDate.getMonth();
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const firstDay = new Date(y, m, 1).getDay(); // 0=일
+      const lastDate = new Date(y, m + 1, 0).getDate();
+      const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+
+      let cells = dayNames.map((d, i) =>
+        `<div class="cal-head ${i === 0 || i === 6 ? 'off' : ''}">${d}</div>`).join('');
+      for (let i = 0; i < firstDay; i++) cells += '<div></div>';
+      for (let d = 1; d <= lastDate; d++) {
+        const dt = new Date(y, m, d);
+        const wd = dt.getDay();
+        const key = dateToKr(dt);
+        const isWeekend = (wd === 0 || wd === 6);
+        const isPast = dt < today;
+        if (isPast) {
+          cells += `<div class="cal-day off">${d}</div>`;
+        } else {
+          const sel = calSelected.has(key) ? ' sel' : '';
+          const isToday = dt.getTime() === today.getTime() ? ' today' : '';
+          const wknd = isWeekend ? ' weekend' : '';
+          cells += `<div class="cal-day pick${sel}${isToday}${wknd}" onclick="calToggle('${key}')">${d}</div>`;
+        }
+      }
+      return `
+        <div class="cal-month">
+          <div class="cal-title">${y}년 ${m + 1}월</div>
+          <div class="cal-grid">${cells}</div>
+        </div>`;
+    }
+
+    function calToggle(key) {
+      if (calSelected.has(key)) calSelected.delete(key);
+      else {
+        if (calSelected.size >= 20) return showToast('실천 날은 20일까지 고를 수 있어요!');
+        calSelected.add(key);
+      }
+      redrawCalendars();
+    }
+
+    function openCommonGoalWizard() {
+      document.getElementById('cgText').value = '';
+      renderPickCalendars('cgCalendars', 'cgPicked', []);
+      document.getElementById('commonGoalWizardModal').style.display = 'flex';
+    }
+
+    function handleSaveCommonGoals() {
+      const text = document.getElementById('cgText').value.trim();
+      if (!text) return showToast('학급 목표를 입력해 주세요! ✏️');
+      if (calSelected.size < 3) return showToast('실천할 날을 3일 이상 골라 주세요! 📅');
+      if (calSelected.size > 20) return showToast('실천 날은 20일까지 고를 수 있어요!');
+
+      const dates = [...calSelected];
+      const saveBtn = document.getElementById('saveCommonGoalsBtn');
+      saveBtn.disabled = true;
+      showLoading(true);
+
+      google.script.run
+        .withSuccessHandler(res => {
+          showLoading(false);
+          saveBtn.disabled = false;
+          if (res.success) {
+            closeModals();
+            loadCommonGoalForTeacher();
+            showToast('학급 목표가 추가되었습니다! 🎉');
+          }
+        })
+        .withFailureHandler(() => { showLoading(false); saveBtn.disabled = false; showToast('저장에 실패했어요. 다시 시도해 주세요.'); })
+        .setCommonGoals(teacherPinStored, [{ text: text, dates: dates }]);
+    }
+
+    // 화면이 열리면 로그인 드롭다운에 학생 명단을 채운다
+    window.addEventListener('load', loadStudentRoster);
+    window.addEventListener('load', setupModeUI);
+
+    // 삼중 모드에 맞춰 배너·선생님 연결 영역·학생 링크를 준비한다
+    function setupModeUI() {
+      var mode = window.__APP_MODE__ || 'native';
+      var linkMode = !!window.__APP_LINKMODE__;
+      var banner = document.getElementById('demoBanner');
+      var connectArea = document.getElementById('connectArea');
+
+      if (mode === 'demo' && banner) banner.style.display = 'block';   // 체험 모드에만 배너 표시
+
+      // 학생 공유 링크(#c=)로 들어온 화면에는 선생님 진입점을 감춘다
+      if (linkMode) {
+        var tbtn = document.querySelector('button[onclick="showTeacherLogin()"]');
+        if (tbtn) tbtn.style.display = 'none';
+        var div = document.querySelector('.login-divider');
+        if (div) div.style.display = 'none';
+        if (connectArea) connectArea.style.display = 'none';
+        return;
+      }
+      // 깃허브 단독(체험/연결) 화면에서는 선생님이 시트를 연결할 수 있게 연결 영역을 보여 준다
+      if (mode !== 'native' && connectArea) {
+        connectArea.style.display = 'block';
+        var cur = window.__getExecUrl__ ? window.__getExecUrl__() : '';
+        if (cur && mode === 'connected') {
+          var inp = document.getElementById('execInput'); if (inp) inp.value = cur;
+          showStudentLink(cur);
+        }
+      }
+    }
+
+    function connectSheet() {
+      var url = (document.getElementById('execInput').value || '').trim();
+      if (!/^https:\/\/script\.google\.com\/.+\/exec/.test(url)) {
+        showToast('웹앱 주소(.../exec)를 정확히 붙여넣어 주세요.');
+        return;
+      }
+      if (window.__setExecUrl__) window.__setExecUrl__(url);
+      showStudentLink(url);
+      showToast('시트를 연결했어요! 이제 학생 링크를 나눠 주세요. 🎉');
+      setTimeout(function () { location.reload(); }, 900);
+    }
+    function showStudentLink(url) {
+      var link = location.origin + location.pathname + '#c=' + encodeURIComponent(url);
+      var area = document.getElementById('linkArea');
+      var box = document.getElementById('studentLink');
+      if (box) box.value = link;
+      if (area) area.style.display = 'block';
+    }
+    function copyStudentLink() {
+      var box = document.getElementById('studentLink');
+      if (!box) return;
+      box.select();
+      try { navigator.clipboard.writeText(box.value); } catch (e) { document.execCommand('copy'); }
+      showToast('학생 링크를 복사했어요! 📋');
+    }
+    function disconnectSheet() {
+      if (window.__setExecUrl__) window.__setExecUrl__('');
+      showToast('연결을 끊었어요. 체험 모드로 돌아갑니다.');
+      setTimeout(function () { location.reload(); }, 700);
+    }
+
+    function loadStudentRoster() {
+      const sel = document.getElementById('studentSelect');
+      if (!sel) return;
+      google.script.run
+        .withSuccessHandler(list => {
+          if (!list || list.length === 0) {
+            sel.innerHTML = '<option value="">명단이 비어 있어요 - 선생님께 알려주세요</option>';
+            return;
+          }
+          const opts = list.map(s => {
+            const label = /^\d{1,2}$/.test(s.id) ? `${s.id}번 ${s.name}` : `${s.name} (${s.id})`;
+            return `<option value="${s.id}">${label}</option>`;
+          }).join('');
+          sel.innerHTML = '<option value="">-- 번호와 이름을 골라주세요 --</option>' + opts;
+        })
+        .withFailureHandler(() => {
+          sel.innerHTML = '<option value="">명단을 못 불러왔어요 - 새로고침 해주세요</option>';
+        })
+        .getStudentRoster();
+    }
+
+    function handleStudentLogin() {
+      const sel = document.getElementById('studentSelect');
+      const id = sel ? sel.value.trim() : '';
+      if (!id) return showToast('먼저 번호와 이름을 골라주세요! 😊');
+
+      currentStudentId = id;
+      showLoading(true);
+
+      google.script.run
+        .withSuccessHandler(res => {
+          if (res.success) {
+            // 로그인 성공 시 함께 내려온 데이터로 바로 UI 업데이트
+            updateDashboardUI(res.studentName, res.initialData);
+            document.getElementById('sideNav').style.display = 'flex';
+          } else {
+            showLoading(false);
+            showToast(res.message);
+          }
+        })
+        .withFailureHandler(err => {
+          showLoading(false);
+          alert('로그인 처리 중 오류가 발생했습니다: ' + err.message);
+        })
+        .studentLogin(id);
+    }
+
+    function loadStudentDashboard(name) {
+      showLoading(true);
+      google.script.run
+        .withSuccessHandler(res => updateDashboardUI(name, res))
+        .withFailureHandler(err => {
+          showLoading(false);
+          alert('데이터를 불러오지 못했습니다: ' + err.message);
+        })
+        .getInitialStudentData(currentStudentId);
+    }
+
+    function updateDashboardUI(name, data) {
+      console.log("대시보드 데이터 로드됨:", data);
+      document.getElementById('welcomeMsg').innerText = `${name} 학생, 환영합니다!`;
+
+      studentDataCache = data; // 낙관적 갱신용 캐시
+      // 교사 설정 반영 (학급 이름 / 응원 한마디 / 축하 효과 / 하루 실천 제한)
+      appSettings = (data && data.settings) || {};
+      applyAppSettings();
+
+      const safeRender = (func, args, desc) => {
+        try {
+          func(...args);
+        } catch (e) {
+          console.error(`${desc} 렌더링 중 오류 발생:`, e);
+        }
+      };
+
+      // 1. 학급 목표들 렌더링
+      safeRender(renderCommonGoals, [data.commonGoals], "공동 목표");
+
+      // 2. 역량 목록
+      allCompetencies = data.competencies || [];
+      safeRender(renderCompetencyList, [allCompetencies], "역량 목록");
+
+      // 3. 학생 개인 목표 및 갤러리
+      safeRender(renderMyGoals, [data.goals || []], "내 목표");
+      safeRender(renderSuccessGallery, [data.goals || []], "성공 갤러리");
+      
+      showLoading(false);
+      switchView('studentDashboard');
+    }
+
+    // 덕목 보드 접기/펴기
+    function toggleVirtueBoard() {
+      const list = document.getElementById('competencyList');
+      const icon = document.getElementById('virtueToggleIcon');
+      const opening = (list.style.display === 'none' || !list.style.display);
+      list.style.display = opening ? 'block' : 'none';
+      if (icon) icon.innerText = opening ? '접기 ▲' : '펼치기 ▼';
+    }
+
+    // 도덕과 핵심 덕목: 학년군별 보드 (제목을 눌러 접었다 펼 수 있음)
+    function renderCompetencyList(data) {
+      const list = document.getElementById('competencyList');
+      if (!data || data.length === 0) return;
+
+      // 영역별 색 구분 (파랑=자신 / 초록=타인 / 호박=사회·공동체 / 보라=자연·초월)
+      function domainTheme(domain) {
+        const d = String(domain || '');
+        if (d.includes('자신')) return { bg: '#eef5ff', border: '#bfdbfe', tag: '#2b4cc0' };
+        if (d.includes('타인')) return { bg: '#f0fdf4', border: '#bbf7d0', tag: '#166534' };
+        if (d.includes('사회') || d.includes('공동체')) return { bg: '#fff8e6', border: '#fde68a', tag: '#92400e' };
+        return { bg: '#f5f3ff', border: '#ddd6fe', tag: '#6d28d9' };
+      }
+
+      // 학년군별로 묶기 (시트에 나온 순서 유지)
+      const grouped = {};
+      const gradeOrder = [];
+      data.forEach(item => {
+        const grade = item['학년군'];
+        if (!grouped[grade]) { grouped[grade] = []; gradeOrder.push(grade); }
+        grouped[grade].push(item);
+      });
+
+      let html = '<div class="virtue-board">';
+      gradeOrder.forEach(grade => {
+        const boxes = grouped[grade].map(item => {
+          const t = domainTheme(item['영역']);
+          return `
+            <div class="virtue-box" style="background:${t.bg}; border-color:${t.border};">
+              <div class="virtue-name">${item['덕목']}</div>
+              <div class="virtue-domain" style="color:${t.tag};">${item['영역']}</div>
+              <div class="virtue-desc">${item['설명'] || ''}</div>
+            </div>
+          `;
+        }).join('');
+        html += `
+          <div class="virtue-row">
+            <div class="virtue-row-title">🧭 ${grade}</div>
+            <div class="virtue-grid">${boxes}</div>
+          </div>
+        `;
+      });
+      html += '</div>';
+      list.innerHTML = html;
+    }
+
+    function renderMyGoals(goals) {
+      const list = document.getElementById('myGoalsList');
+      // 진행중인 목표만 필터링 (성공, 중단 제외)
+      const ongoingGoals = goals.filter(g => g['상태'] === '진행중');
+
+      if (ongoingGoals.length === 0) {
+        list.innerHTML = `<p style="text-align:center; padding: 20px; color: var(--text-sub); font-size: 14px; background: #f8fafc; border-radius: 12px;">진행 중인 개인 목표가 없어요. 새로운 목표를 세워볼까요?</p>`;
+        return;
+      }
+
+      const todayFormatted = new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' })
+        .replace(/년 /g, '. ').replace(/월 /g, '. ').replace(/일/g, '.');
+
+      list.innerHTML = ongoingGoals.slice(0, 3).map(g => {
+        const isTodayDone = isDailyLimitOn() && (g['최종실천일'] === todayFormatted);
+        const count = Number(g['실천횟수']) || 0;
+        const targetCount = Number(g['목표횟수']) || 10;
+
+        // 성장 돌덩이(Stone) 생성
+        let stonesHtml = '';
+        for (let i = 1; i <= targetCount; i++) {
+          let className = 'stone';
+          if (i === targetCount) className += ' goal';
+          if (i <= count) className += ' filled';
+          else if (!isTodayDone && i === (count + 1)) className += ' active-today';
+
+          stonesHtml += `<div class="${className}" onclick="handleStampClick(${g._row}, ${i}, ${count}, ${isTodayDone}, '${g['덕목']}', ${targetCount})">${i === targetCount ? '🏝️' : (i <= count ? '✔' : i)}</div>`;
+        }
+
+        const progressWidth = (count / (targetCount)) * 100;
+
+        return `
+          <div class="growth-card theme-individual" id="goalRow-${g._row}">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap:8px; margin-bottom: 6px;">
+              <h4 style="margin:0;">🏝️ 나의 목표 [${g['덕목']}]</h4>
+              <button onclick="openEditGoalModal(${g._row}, '${g['목표'].replace(/'/g, "\\'")}', ${targetCount}, ${count})" 
+                style="background: white; border: 2px solid #bbf7d0; color: #166534; font-size: clamp(13px,2vw,15px); padding: 6px 14px; border-radius: 999px; cursor: pointer; font-weight: 800;">수정</button>
+            </div>
+            ${g['일시'] ? `<span class="date-chip" style="margin-bottom:6px;">📅 시작 ${g['일시'].substring(0,10)}</span>` : ''}
+            <p class="goal-text" style="margin-top:8px;">${g['목표']}</p>
+            
+            <div class="growth-path-container" style="background: rgba(255,255,255,0.4); margin-top: 15px;">
+              <div class="path-line-bg" style="background: rgba(0,0,0,0.05); display: ${targetCount > 5 ? 'none' : 'block'};">
+                <div class="path-line-fill" style="width: ${progressWidth}%;"></div>
+              </div>
+              <div class="stones-container">
+                ${stonesHtml}
+              </div>
+            </div>
+            
+            <div class="progress-text" style="font-size: clamp(14px,2.2vw,17px); color: #15803d; display:flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; font-weight: 800;">
+              <span style="min-width:0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${isTodayDone ? '오늘 실천 완료! ✨' : ''}</span>
+              <span style="flex: 0 0 auto; white-space: nowrap; font-size: clamp(16px,2.8vw,21px);">${count}<span style="opacity:0.5; margin: 0 3px;">/</span>${targetCount}</span>
+            </div>
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; gap:8px; margin-top: 16px;">
+              <div style="font-size: clamp(13px,2vw,15px); color: #15803d; font-weight: 700;">${g['최종실천일'] ? '⛵ 마지막 실천 ' + g['최종실천일'] : ''}</div>
+              <button class="btn btn-secondary" style="width: auto; margin:0; padding: 8px 14px; font-size: clamp(13px,2vw,15px); background: rgba(255,255,255,0.7); border: 2px solid #bbf7d0; color: #15803d; font-weight:800;" 
+                onclick="handleStopGoal(${g._row})">잠시 멈추기</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleStopGoal(rowIndex) {
+      if(!confirm('이 목표를 잠시 멈출까요? 멈춰도 지금까지의 기록은 그대로 남아있어요. 😊')) return;
+      
+      showLoading(true);
+      google.script.run
+        .withSuccessHandler(res => {
+          if (res.success) {
+            showToast("잠시 멈췄어요. 언제든 다시 도전할 수 있어요! 🌱");
+            // 데이터 변경 후 즉시 로드 (성공 핸들러 내부에서 호출하여 순서 보장)
+            const currentUserName = document.getElementById('welcomeMsg').innerText.split(' ')[0];
+            loadStudentDashboard(currentUserName);
+          } else {
+            showLoading(false);
+            alert('처리에 실패했습니다.');
+          }
+        })
+        .withFailureHandler(err => {
+          showLoading(false);
+          alert('중단 처리 중 오류: ' + err.message);
+        })
+        .updateGoalStatus(rowIndex, '중단');
+    }
+
+    function renderSuccessGallery(goals) {
+      const list = document.getElementById('successGoalsList');
+      const successGoals = goals.filter(g => g['상태'] === '성공');
+      const stoppedGoals = goals.filter(g => g['상태'] === '중단');
+      // 학급 목표 완주 (실천 횟수가 목표에 도달한 학급 목표)
+      const classDone = ((studentDataCache && studentDataCache.commonGoals) || [])
+        .filter(g => (Number(g.count) || 0) >= (Number(g.targetCount) || 10));
+
+      if (successGoals.length === 0 && stoppedGoals.length === 0 && classDone.length === 0) {
+        list.innerHTML = `<p style="text-align:center; padding: 40px 0; color: var(--text-sub);">아직 기록된 목표가 없지만, 곧 채워질 거예요! 파이팅! ✨</p>`;
+        return;
+      }
+
+      let html = '';
+      const section = (emoji, title, color, cards) => `
+        <div class="fame-section">
+          <div class="fame-section-title" style="color:${color};">${emoji} ${title}</div>
+          <div class="fame-grid">${cards}</div>
+        </div>
+      `;
+
+      // 🚢 학급 목표 완주 섹션
+      if (classDone.length > 0) {
+        html += section('🚢', '학급 목표 완주', '#1d4ed8', classDone.map(g => renderClassFameCard(g)).join(''));
+      }
+
+      // ✨ 성공한 목표 섹션
+      if (successGoals.length > 0) {
+        html += section('✨', '성공한 목표', '#b45309', successGoals.map(g => renderHistoryCard(g, true)).join(''));
+      }
+
+      // 🌙 잠시 멈춘 목표 섹션
+      if (stoppedGoals.length > 0) {
+        html += section('🌙', '잠시 멈춘 목표', '#64748b', stoppedGoals.map(g => renderHistoryCard(g, false)).join(''));
+      }
+
+      list.innerHTML = html;
+    }
+
+    // 학급 목표 완주 카드 (파랑·금색 테마)
+    function renderClassFameCard(g) {
+      const target = Number(g.targetCount) || 10;
+      const period = (g.dates && g.dates.length)
+        ? `${g.dates[0].replace(/^\d{4}\.\s*/, '')} ~ ${g.dates[g.dates.length - 1].replace(/^\d{4}\.\s*/, '')}`
+        : '';
+      return `
+        <div class="my-goal-card fame-card is-class">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h4 style="color: #1d4ed8; font-size: clamp(13px,2vw,15px); margin:0; letter-spacing: 0.5px;">🚢 학급 목표 완주</h4>
+            <span class="status-badge status-success">완주</span>
+          </div>
+          <p style="color: #1e3a8a; font-weight: 800; font-size: clamp(15px,2.4vw,17px); margin: 10px 0 8px; line-height:1.35;">${g.text}</p>
+          <div style="font-size: clamp(12px,1.9vw,14px); color: var(--text-sub); font-weight:700;">
+            실천 성과 <b style="color:#1d4ed8;">${Math.min(Number(g.count) || 0, target)} / ${target}</b>
+            ${period ? ` · 📅 ${period}` : ''}
+          </div>
+          <div class="fame-stars">
+            ${Array(target).fill('<span>⚓</span>').join('')}
+          </div>
+          <div class="fame-footer" style="border-top-color: rgba(29, 78, 216, 0.2);">
+            <span class="fame-date" style="color:#1d4ed8;">🎉 ${g.lastDate || ''}</span>
+            <span class="fame-pill" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8); box-shadow: 0 4px 10px -6px rgba(29,78,216,0.7);">우리 반 완주!</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHistoryCard(g, isSuccess) {
+      const cardBg = isSuccess ? '#fffcf0' : '#f8fafc';
+      const cardBorder = isSuccess ? '#fcd34d' : '#e2e8f0';
+      const targetCount = Number(g['목표횟수']) || 10;
+      const count = Number(g['실천횟수']) || 0;
+      // 시각에서 날짜만 추출 (예: '2026-07-06 20:49:26' → '2026. 7. 6.')
+      const raw = String(g['일시'] || '');
+      let dateOnly = raw;
+      const md = raw.match(/(\d{4})[.\-\s]+(\d{1,2})[.\-\s]+(\d{1,2})/);
+      if (md) dateOnly = `${md[1]}. ${Number(md[2])}. ${Number(md[3])}.`;
+      const stars = Math.min(count, targetCount);
+
+      return `
+        <div class="my-goal-card fame-card ${isSuccess ? 'is-success' : 'is-effort'}" style="border-color: ${cardBorder}; background: ${cardBg}; margin-bottom: 0;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h4 style="color: ${isSuccess ? '#b45309' : '#64748b'}; font-size: clamp(13px,2vw,15px); margin:0; letter-spacing: 0.5px;">${isSuccess ? '🏆 명예의 전당' : '🌱 노력의 기록'}</h4>
+            <span class="status-badge ${isSuccess ? 'status-success' : 'status-failed'}">${g['상태']}</span>
+          </div>
+          <p style="color: ${isSuccess ? '#78350f' : '#334155'}; font-weight: 800; font-size: clamp(15px,2.4vw,17px); margin: 10px 0 8px; line-height:1.35;">
+            <span style="opacity:0.8;">[${g['덕목']}]</span> ${g['목표']}
+          </p>
+          <div style="font-size: clamp(12px,1.9vw,14px); color: var(--text-sub); font-weight:700;">
+            실천 성과 <b style="color:${isSuccess ? '#b45309' : '#475569'};">${count} / ${targetCount}</b>
+          </div>
+          <div class="fame-stars">
+            ${Array(stars).fill(`<span>${isSuccess ? '⭐' : '✔️'}</span>`).join('')}
+            ${Array(Math.max(0, targetCount - stars)).fill('<span class="dim">🌑</span>').join('')}
+          </div>
+          <div class="fame-footer">
+            <span class="fame-date">${isSuccess ? '🎉' : '📅'} ${dateOnly}</span>
+            ${isSuccess ? '<span class="fame-pill">달성!</span>' : '<span class="fame-pill effort">기록됨</span>'}
+          </div>
+        </div>
+      `;
+    }
+
+    function switchToTab(tabName) {
+      document.querySelectorAll('.side-tab').forEach(t => t.classList.remove('active'));
+      if (tabName === 'dashboard') {
+        document.getElementById('tab-dashboard').classList.add('active');
+        switchView('studentDashboard');
+      } else {
+        document.getElementById('tab-gallery').classList.add('active');
+        switchView('successGalleryView');
+      }
+    }
+
+    function renderCommonGoals(goals) {
+      console.log("학급 목표 렌더링 시작:", goals);
+      const section = document.getElementById('commonGoalSection');
+      if (!goals || goals.length === 0) {
+        console.log("표시할 학급 목표가 없습니다.");
+        section.innerHTML = '';
+        return;
+      }
+
+      section.innerHTML = goals.map(g => {
+        const targetCount = g.targetCount || 10;
+        const count = g.count || 0;
+        const lastDate = g.lastDate || "";
+        const startDate = g.startDate || "";
+        const todayStr = new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' })
+          .replace(/년 /g, '. ').replace(/월 /g, '. ').replace(/일/g, '.');
+        const isTodayDone = isDailyLimitOn() && (lastDate === todayStr);
+
+        let stonesHtml = '';
+        for (let i = 1; i <= targetCount; i++) {
+          let className = 'stone';
+          if (i === targetCount) className += ' goal';
+          if (i <= count) className += ' filled';
+          else if (!isTodayDone && i === (count + 1)) className += ' active-today';
+
+          stonesHtml += `<div class="${className}" onclick="handleCommonStampClick('${g.goalId}', ${i}, ${count}, ${isTodayDone})">${i === targetCount ? '🏝️' : (i <= count ? '✔' : i)}</div>`;
+        }
+
+        const progressWidth = (count / targetCount) * 100;
+
+        return `
+          <div class="growth-card theme-common" style="margin-bottom: 20px;">
+             <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+               <h4 style="margin:0;">🚢 우리 반 학급 목표</h4>
+               <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                 ${g.dates && g.dates.length ? `<span class="date-chip ocean">📅 ${g.dates[0].replace(/^\d{4}\.\s*/,'')} ~ ${g.dates[g.dates.length-1].replace(/^\d{4}\.\s*/,'')} (${g.dates.length}일)</span>` : (startDate ? `<span class="date-chip ocean">📅 시작 ${startDate}</span>` : '')}
+                 ${lastDate ? `<span class="date-chip">⛵ 마지막 실천 ${lastDate}</span>` : ''}
+               </div>
+             </div>
+             <p class="goal-text" style="margin-top:8px;">${g.text}</p>
+             <div class="growth-path-container" style="background: rgba(255,255,255,0.4); margin-top: 15px;">
+               <div class="path-line-bg" style="background: rgba(0,0,0,0.05);">
+                 <div class="path-line-fill" style="width: ${progressWidth}%;"></div>
+               </div>
+               <div class="stones-container">
+                 ${stonesHtml}
+               </div>
+             </div>
+             <div class="progress-text" style="font-size: clamp(14px,2.2vw,17px); color: #1e40af; display:flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; font-weight: 800;">
+               <span style="min-width:0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${count >= targetCount ? '<span class="class-done-badge">우리 반 완주! 🎉</span>' : (isTodayDone ? '오늘 실천 완료! ✨' : '')}</span>
+               <span style="flex: 0 0 auto; white-space: nowrap; font-size: clamp(16px,2.8vw,21px);">${count}<span style="opacity:0.5; margin: 0 3px;">/</span>${targetCount}</span>
+             </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleCommonStampClick(goalId, slotIndex, currentCount, isTodayDone) {
+      // 1. 취소 로직
+      if (slotIndex === Number(currentCount)) {
+        if (isSubmitting) return; // 중복 클릭 방지
+        if (confirm("마지막 학급 목표 실천 기록을 취소하시겠습니까?")) {
+          isSubmitting = true;
+          showLoading(true);
+          google.script.run
+            .withSuccessHandler(res => {
+              showLoading(false); isSubmitting = false;
+              if (res.success) {
+                showToast("취소되었습니다.");
+                const welcomeMsg = document.getElementById('welcomeMsg').innerText;
+                const studentName = (welcomeMsg.match(/(.*) 학생/) || [])[1] || "";
+                loadStudentDashboard(studentName);
+              }
+            })
+            .withFailureHandler(() => { showLoading(false); isSubmitting = false; showToast('취소하지 못했어요. 다시 시도해 주세요.'); })
+            .toggleCommonGoalPractice(currentStudentId, goalId, false);
+        }
+        return;
+      }
+
+      if (slotIndex < Number(currentCount)) {
+        showToast("마지막 칸부터 취소할 수 있어요!");
+        return;
+      }
+
+      // 2. 실천 로직
+      if (slotIndex === (Number(currentCount) + 1)) {
+        if (isTodayDone) {
+          showToast("이미 오늘 학급 목표를 실천했어요! ✨");
+          return;
+        }
+
+        // 학급 목표는 정해진 실천 날에만 체크할 수 있어요
+        const cg = studentDataCache && studentDataCache.commonGoals
+          ? studentDataCache.commonGoals.find(x => String(x.goalId) === String(goalId)) : null;
+        if (cg && cg.dates && cg.dates.length > 0 && !cg.todayScheduled) {
+          showToast('오늘은 이 학급 목표의 실천 날이 아니에요! 달력을 확인해요 📅');
+          return;
+        }
+        // 실천 소감 모달 띄우기
+        pendingPracticeData = { type: 'common', goalId: goalId };
+        resetMemoModal();
+        document.getElementById('memoModal').style.display = 'flex';
+        return;
+      }
+
+      showToast("순서대로 참여해 주세요! 😊");
+    }
+
+    const encouragements = [
+      "정말 대단해요! 계속해서 힘내보자! 💪",
+      "우와, 조금씩 성장하는 모습이 보여요! ✨",
+      "오늘도 한 걸음 더 나아갔네요! 멋져요 👏",
+      "네 노력이 결실을 맺고 있어! 파이팅! 🔥",
+      "꾸준함이 최고의 덕목이에요. 잘하고 있어요! 🌟",
+      "작은 실천이 모여 큰 꿈이 된단다! 🌈"
+    ];
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerText = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 2500);
+    }
+
+    // 사용 방법 안내 팝업 열기
+    function openHelp() {
+      document.getElementById('helpModal').style.display = 'flex';
+    }
+
+    // 오늘의 노력 5점 척도
+    let selectedEffort = 0;
+    const effortLabels = {
+      1: '🌱 조금 아쉬웠어요',
+      2: '🌿 노력했어요',
+      3: '🌳 열심히 했어요',
+      4: '🌟 정말 열심히 했어요',
+      5: '🏆 최고로 열심히 했어요!'
+    };
+
+    function selectEffort(n) {
+      selectedEffort = n;
+      document.querySelectorAll('#effortScale .effort-btn').forEach((btn, i) => {
+        btn.classList.toggle('selected', i < n); // 고른 숫자까지 채워지는 느낌
+        btn.classList.toggle('picked', i === n - 1);
+      });
+      const label = document.getElementById('effortLabel');
+      if (label) label.innerText = effortLabels[n];
+    }
+
+    // 소감 모달을 열 때 척도·입력칸 초기화
+    function resetMemoModal() {
+      selectedEffort = 0;
+      document.getElementById('practiceMemo').value = "";
+      document.querySelectorAll('#effortScale .effort-btn').forEach(btn => {
+        btn.classList.remove('selected', 'picked');
+      });
+      const label = document.getElementById('effortLabel');
+      if (label) label.innerText = '숫자를 눌러 골라요!';
+    }
+
+    // 목표 달성 축하 팝업 (개인 목표 성공 시) + 꽃가루 효과
+    function showSuccessModal(virtue, count) {
+      const nameEl = document.getElementById('successVirtueName');
+      const countEl = document.getElementById('successCount');
+      if (nameEl) nameEl.innerText = virtue || '';
+      if (countEl) countEl.innerText = count || '';
+      document.getElementById('successModal').style.display = 'flex';
+      launchConfetti();
+    }
+
+    // 꽃가루(폭죽) 효과 — 외부 라이브러리 없이 자체 구현
+    function launchConfetti() {
+      // 교사 설정에서 축하 효과를 끔으로 했으면 실행하지 않음
+      if (appSettings && appSettings.confetti === '끔') return;
+      // 동작 최소화 설정이면 실행하지 않음
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const colors = ['#f6b91a', '#1f8fd6', '#ff8a5c', '#2bb6a6', '#ff6fa5', '#8b5cf6', '#22c55e'];
+      const layer = document.createElement('div');
+      layer.className = 'confetti-layer';
+      document.body.appendChild(layer);
+      for (let i = 0; i < 56; i++) {
+        const bit = document.createElement('span');
+        bit.className = 'confetti-bit';
+        const size = 8 + Math.random() * 9;
+        bit.style.left = (Math.random() * 100) + 'vw';
+        bit.style.width = size + 'px';
+        bit.style.height = (size * 0.62) + 'px';
+        bit.style.background = colors[i % colors.length];
+        bit.style.animationDelay = (Math.random() * 0.5) + 's';
+        bit.style.animationDuration = (2.1 + Math.random() * 1.5) + 's';
+        bit.style.transform = 'rotate(' + Math.floor(Math.random() * 360) + 'deg)';
+        layer.appendChild(bit);
+      }
+      setTimeout(() => layer.remove(), 4500);
+    }
+
+    function handleStampClick(rowIndex, slotIndex, currentCount, isTodayDone, virtueName, targetCount) {
+      // 1. 취소 로직: 이미 채워진 마지막 칸을 누를 때
+      if (slotIndex === Number(currentCount)) {
+        if (isSubmitting) return; // 중복 클릭 방지
+        if (confirm("마지막 실천 기록을 취소하시겠습니까?")) {
+          isSubmitting = true;
+          showLoading(true);
+          google.script.run
+            .withSuccessHandler(res => {
+              showLoading(false); isSubmitting = false;
+              if (res.success) {
+                showToast("취소되었습니다.");
+                loadStudentDashboard(document.getElementById('welcomeMsg').innerText.split(' ')[0]);
+              }
+            })
+            .withFailureHandler(() => { showLoading(false); isSubmitting = false; showToast('취소하지 못했어요. 다시 시도해 주세요.'); })
+            .toggleGoalPractice(rowIndex, false);
+        }
+        return;
+      }
+
+      // 2. 이미 실천한 이전 칸을 누를 때
+      if (slotIndex < Number(currentCount)) {
+        showToast("마지막으로 실천한 칸부터 차례대로 취소할 수 있어요!");
+        return;
+      }
+
+      // 3. 실천 로직: 바로 다음 빈 칸을 누를 때
+      if (slotIndex === (Number(currentCount) + 1)) {
+        if (isTodayDone) {
+          showToast("이미 오늘 목표를 실천했어요! 내일 또 만나요. ✨");
+          return;
+        }
+
+        // 실천 소감 모달 띄우기
+        pendingPracticeData = { type: 'individual', rowIndex: rowIndex, virtue: virtueName, targetCount: targetCount };
+        resetMemoModal();
+        document.getElementById('memoModal').style.display = 'flex';
+        return;
+      }
+
+      // 4. 너무 먼 미래의 칸을 누를 때
+      showToast("순서대로 차근차근 실천해봐요! 😊");
+    }
+
+    function handleSaveGoal() {
+      const saveBtn = document.getElementById('saveGoalBtn');
+      const goalText = document.getElementById('goalInput').value;
+      const targetCount = parseInt(document.getElementById('targetCountInput').value) || 10;
+      
+      if (!goalText) return showToast('어떤 실천을 할지 적어볼까요? 😊');
+      if (targetCount < 3 || targetCount > 20) return showToast('실천 횟수는 3번에서 20번 사이로 정해요! ✏️');
+
+      // 중복 클릭 방지
+      saveBtn.disabled = true;
+      showLoading(true);
+
+      google.script.run
+        .withSuccessHandler(res => {
+          showLoading(false);
+          if (res && res.success === false) {
+            showToast(res.message || '지금은 목표를 만들 수 없어요.');
+            return;
+          }
+          closeModals();
+          showToast('새로운 목표가 생겼어요! 멋져요 ✨');
+          loadStudentDashboard(document.getElementById('welcomeMsg').innerText.split(' ')[0]);
+        })
+        .withFailureHandler(err => {
+          showLoading(false);
+          saveBtn.disabled = false; // 실패 시 다시 활성화
+          alert('저장 중 오류가 발생했습니다: ' + err.message);
+        })
+        .saveStudentGoal(currentStudentId, {
+          gradeGroup: wizardData.grade,
+          domain: wizardData.domain,
+          virtue: wizardData.virtue,
+          goalText: goalText,
+          targetCount: targetCount
+        });
+    }
+
+    let teacherLoadTimer = null;
+
+    function loadTeacherDashboard() {
+      classStatsCache = null; // 새로고침 시 학급목표 현황도 다시 불러오게
+      showLoading(true);
+
+      // 응답이 오지 않을 때 영원히 "불러오는 중"에 머물지 않도록 감시 (15초)
+      if (teacherLoadTimer) clearTimeout(teacherLoadTimer);
+      teacherLoadTimer = setTimeout(() => {
+        showLoading(false);
+        document.getElementById('teacherDashboardList').innerHTML = `
+          <div style="text-align:center; padding: 36px 16px; color: var(--text-sub);">
+            <div style="font-size: 34px; margin-bottom: 8px;">⏳</div>
+            <p style="font-weight: 800; color: var(--text-main); margin-bottom: 6px;">서버 응답이 없어요.</p>
+            <p style="font-size: 14px; line-height:1.6;">
+              대부분 <b>새 코드가 아직 배포되지 않아서</b> 생기는 문제예요.<br>
+              Apps Script에서 <b>배포 → 배포 관리 → 편집(연필) → 버전을 '새 버전'</b>으로 바꿔 저장한 뒤<br>
+              이 화면을 새로고침하고 <b>[새로고침 🔄]</b>을 다시 눌러 주세요.
+            </p>
+          </div>`;
+      }, 15000);
+
+      // 명단·목표·학급목표를 한 번의 서버 호출로 (속도 향상)
+      google.script.run
+        .withSuccessHandler(data => {
+          if (teacherLoadTimer) { clearTimeout(teacherLoadTimer); teacherLoadTimer = null; }
+          showLoading(false);
+          teacherRosterCache = (data && data.roster) || [];
+          teacherGoalsCache = (data && data.goals) || [];
+
+          // 데이터는 도착했으니, 이후 화면 그리기에서 오류가 나면 원인을 화면에 표시
+          try {
+            renderClassGoalBox((data && data.classBox) || null);
+          } catch (e) {
+            console.error('학급 목표 박스 렌더링 오류:', e);
+            document.getElementById('teacherCommonGoalsList').innerHTML =
+              `<p style="font-size:13px; color:#e11d48; text-align:center;">학급 목표 표시 오류: ${e.message}</p>`;
+          }
+          try {
+            updateStudentFilterOptions(teacherRosterCache);
+            if (currentTeacherTab === 'class') switchTeacherTab('class');
+            else filterTeacherGoals();
+          } catch (e) {
+            console.error('대시보드 렌더링 오류:', e);
+            showTeacherLoadError({ message: '화면 그리기 오류: ' + e.message });
+          }
+        })
+        .withFailureHandler(err => {
+          if (teacherLoadTimer) { clearTimeout(teacherLoadTimer); teacherLoadTimer = null; }
+          showLoading(false);
+          showTeacherLoadError(err);
+        })
+        .getTeacherDashboardData(teacherPinStored);
+    }
+
+    // 불러오기 실패 시 원인을 화면에 보여줌 (조용히 멈추지 않게)
+    function showTeacherLoadError(err) {
+      const msg = (err && err.message) ? err.message : '알 수 없는 오류';
+      document.getElementById('teacherDashboardList').innerHTML = `
+        <div style="text-align:center; padding: 36px 16px; color: var(--text-sub);">
+          <div style="font-size: 34px; margin-bottom: 8px;">😥</div>
+          <p style="font-weight: 800; color: var(--text-main); margin-bottom: 6px;">데이터를 불러오지 못했어요.</p>
+          <p style="font-size: 13px; color: #94a3b8; margin-bottom: 10px;">${msg}</p>
+          <p style="font-size: 14px;">위의 <b>[새로고침 🔄]</b> 버튼을 눌러 다시 시도해 주세요.<br>
+          계속 반복되면 Code.gs와 index가 <b>같은 버전으로 배포</b>됐는지 확인해 주세요.</p>
+        </div>`;
+    }
+
+    // 날짜 입력값(yyyy-MM-dd) → 시트 날짜 형식(yyyy. M. d.)으로 변환
+    function formatHTMLDateToSheetDate(htmlDate) {
+      if (!htmlDate) return "";
+      const parts = String(htmlDate).split('-');
+      if (parts.length !== 3) return "";
+      return `${Number(parts[0])}. ${Number(parts[1])}. ${Number(parts[2])}.`;
+    }
+
+    // 학생 필터 드롭다운: 명단 기준(번호 순, 전체 학생)
+    function updateStudentFilterOptions(roster) {
+      const filterSelect = document.getElementById('teacherStudentFilter');
+      const previousValue = filterSelect.value;
+
+      filterSelect.innerHTML = '<option value="">전체 학생 보기</option>';
+      (roster || []).forEach(s => {
+        const option = document.createElement('option');
+        option.value = s.id;
+        option.innerText = /^\d{1,2}$/.test(s.id) ? `${s.id}번 ${s.name}` : `${s.name} (${s.id})`;
+        filterSelect.appendChild(option);
+      });
+
+      // 이전에 선택한 값이 있으면 유지
+      if ([...filterSelect.options].some(o => o.value === previousValue)) {
+        filterSelect.value = previousValue;
+      }
+    }
+
+    function filterTeacherGoals() {
+      try {
+        const selectedStudent = document.getElementById('teacherStudentFilter').value;
+        const selectedDate = document.getElementById('teacherDateFilter').value;
+        const sheetDate = formatHTMLDateToSheetDate(selectedDate);
+        if (currentTeacherTab === 'class') {
+          renderClassGoalBoard(classStatsCache, selectedStudent);
+        } else {
+          renderAttendanceBoard(teacherRosterCache, teacherGoalsCache, selectedStudent, sheetDate);
+        }
+      } catch (e) {
+        console.error('목록 렌더링 오류:', e);
+        showTeacherLoadError({ message: '화면 그리기 오류: ' + e.message });
+      }
+    }
+
+    // 탭 전환: 개인목표 현황 / 학급목표 현황
+    function switchTeacherTab(tab) {
+      currentTeacherTab = tab;
+      document.getElementById('btn-tab-ongoing').classList.toggle('active', tab === 'ongoing');
+      document.getElementById('btn-tab-class').classList.toggle('active', tab === 'class');
+
+      if (tab === 'class' && classStatsCache === null) {
+        showLoading(true);
+        google.script.run
+          .withSuccessHandler(data => {
+            showLoading(false);
+            classStatsCache = data || { students: [], goals: [], stats: {} };
+            filterTeacherGoals();
+          })
+          .withFailureHandler(err => {
+            showLoading(false);
+            showTeacherLoadError(err);
+          })
+          .getCommonGoalStats(teacherPinStored);
+        return;
+      }
+      filterTeacherGoals();
+    }
+
+    // 학급목표 현황: 학생 1명당 1줄, 목표별 실천 횟수와 진행 바
+    function renderClassGoalBoard(data, studentIdFilter = "") {
+      const list = document.getElementById('teacherDashboardList');
+      list.style.display = 'flex';
+
+      const goals = (data && data.goals) || [];
+      const students = (data && data.students) || [];
+      const stats = (data && data.stats) || {};
+
+      if (goals.length === 0) {
+        list.innerHTML = `<p style="text-align:center; padding: 40px 0; color: var(--text-sub);">진행 중인 학급 목표가 없습니다. 위의 [학급 목표 추가 +]로 만들어 보세요.</p>`;
+        return;
+      }
+
+      // 명단 순서 정렬 (로그인 명단 캐시 기준)
+      const order = {};
+      (teacherRosterCache || []).forEach((s, i) => { order[s.id] = i; });
+      const sorted = students.slice().sort((a, b) => {
+        const oa = order[a.id], ob = order[b.id];
+        if (oa !== undefined && ob !== undefined) return oa - ob;
+        return String(a.id).localeCompare(String(b.id), 'ko', { numeric: true });
+      });
+
+      const rows = [];
+      sorted.forEach(s => {
+        if (studentIdFilter && s.id !== studentIdFilter) return;
+        const numLabel = /^\d{1,2}$/.test(s.id) ? `${s.id}번` : s.id;
+        const cells = goals.map(g => {
+          const count = stats[`${s.id}_${g.id}`] || 0;
+          const target = g.targetCount || 10;
+          const pct = Math.min(100, Math.round((count / target) * 100));
+          return `
+            <div class="rr-goal-cell">
+              <div class="rr-goal-name" title="${g.text}">🚢 ${g.text}</div>
+              <div class="rr-bar-line">
+                <div class="progress-bar"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+                <span class="rr-count">${count}<span class="progress-slash">/</span>${target}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+        rows.push(`
+          <div class="roster-row">
+            <div class="rr-student"><span class="roster-num">${numLabel}</span><span class="rr-name">${s.name}</span></div>
+            <div class="rr-goals">${cells}</div>
+          </div>
+        `);
+      });
+
+      if (rows.length === 0) {
+        list.innerHTML = `<p style="text-align:center; padding: 40px 0; color: var(--text-sub);">조건에 맞는 학생이 없습니다.</p>`;
+        return;
+      }
+      list.innerHTML = rows.join('');
+    }
+
+    // 출석부형 보드: 학생 1명당 1줄, 진행 중 목표를 한눈에
+    function renderAttendanceBoard(roster, goals, studentIdFilter = "", dateKeyword = "") {
+      const list = document.getElementById('teacherDashboardList');
+      list.style.display = 'flex';
+      teacherCardGoals = {};
+
+      if (!roster || roster.length === 0) {
+        list.innerHTML = `<p style="text-align:center; padding: 40px 0; color: var(--text-sub);">학생 명단이 비어 있습니다. [학생명단] 시트를 확인해 주세요.</p>`;
+        return;
+      }
+
+      // 학생별 진행 중 목표 묶기
+      const byId = {};
+      (goals || []).forEach(g => {
+        if (!g['목표'] || String(g['목표']).trim() === "") return;
+        if (g['상태'] !== '진행중') return;
+        const id = String(g['아이디']).trim();
+        if (!byId[id]) byId[id] = [];
+        byId[id].push(g);
+      });
+
+      const rows = [];
+      roster.forEach((s, idx) => {
+        if (studentIdFilter && s.id !== studentIdFilter) return;
+
+        let myGoals = byId[s.id] || [];
+        if (dateKeyword) {
+          myGoals = myGoals.filter(g => String(g['최종실천일']).trim() === dateKeyword);
+        }
+
+        const numLabel = /^\d{1,2}$/.test(s.id) ? `${s.id}번` : s.id;
+
+        if (myGoals.length === 0) {
+          const emptyMsg = dateKeyword ? '이 날짜의 실천 기록이 없어요' : '아직 진행 중인 목표가 없어요';
+          rows.push(`
+            <div class="roster-row empty">
+              <div class="rr-student"><span class="roster-num">${numLabel}</span><span class="rr-name">${s.name}</span></div>
+              <div class="rr-empty-note">${emptyMsg}</div>
+            </div>
+          `);
+          return;
+        }
+
+        const cardId = 'tgoal_' + idx;
+        teacherCardGoals[cardId] = myGoals;
+
+        let selectRow = '';
+        if (myGoals.length > 1) {
+          const opts = myGoals.map((g, i) =>
+            `<option value="${i}">${i + 1}. ${g['덕목']} (${Number(g['실천횟수']) || 0}/${Number(g['목표횟수']) || 10})</option>`
+          ).join('');
+          selectRow = `<select class="student-goal-select rr-select" onchange="switchStudentGoal('${cardId}', this.value)">${opts}</select>`;
+        }
+
+        rows.push(`
+          <div class="roster-row">
+            <div class="rr-student">
+              <span class="roster-num">${numLabel}</span><span class="rr-name">${s.name}</span>
+              ${selectRow}
+            </div>
+            <div class="rr-detail" id="${cardId}-detail">${renderGoalDetail(myGoals[0])}</div>
+          </div>
+        `);
+      });
+
+      if (rows.length === 0) {
+        list.innerHTML = `<p style="text-align:center; padding: 40px 0; color: var(--text-sub);">조건에 맞는 학생이 없습니다.</p>`;
+        return;
+      }
+      list.innerHTML = rows.join('');
+    }
+
+    // 학생 번호 순 정렬: 이름(학생N) → 아이디 숫자 순서로 비교
+    function studentNo_(g) {
+      const name = String(g['이름'] || '');
+      let m = name.match(/\d+/);
+      if (m) return parseInt(m[0], 10);
+      const id = String(g['아이디'] || '');
+      m = id.match(/\d+/);
+      if (m) return parseInt(m[0], 10);
+      return Number.MAX_SAFE_INTEGER;
+    }
+    function compareByStudentNo(a, b) {
+      const d = studentNo_(a) - studentNo_(b);
+      if (d !== 0) return d;
+      return String(a['이름'] || '').localeCompare(String(b['이름'] || ''), 'ko');
+    }
+
+    // 기본은 "목표 내용 + 진행도"만, 목표를 누르면 자세한 정보가 펼쳐짐
+    function renderGoalDetail(g) {
+      const count = Number(g['실천횟수']) || 0;
+      const targetCount = Number(g['목표횟수']) || 10;
+      const pct = Math.min(100, Math.round((count / targetCount) * 100));
+      const dateStr = g['일시'] ? g['일시'].substring(0, 10) : "";
+      const statusClass = g['상태'] === '성공' ? 'status-success' : (g['상태'] === '중단' ? 'status-failed' : 'status-ongoing');
+      return `
+        <div class="rr-goal-text goal-clickable" onclick="toggleGoalExtra(this)" title="자세히 보기">
+          <span class="goal-text-body">${g['목표']}</span>
+          <span class="tap-hint">자세히 ▾</span>
+        </div>
+        <div class="rr-bar-line">
+          <div class="progress-bar"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+          <span class="rr-count">${count}<span class="progress-slash">/</span>${targetCount}</span>
+        </div>
+        <div class="goal-extra" style="display:none;">
+          <span class="virtue-tag">${g['학년군']}</span>
+          <span class="virtue-tag">${g['영역']}</span>
+          <span class="virtue-tag" style="background: var(--primary); color:#fff;">${g['덕목']}</span>
+          <span class="status-badge ${statusClass}">${g['상태']}</span>
+          ${dateStr ? `<span class="extra-date">📅 ${dateStr}</span>` : ''}
+          <button class="rr-edit-btn" onclick="event.stopPropagation(); openTeacherEditStudent(${g._row}, '${String(g['목표']).replace(/'/g, "\\'")}', ${targetCount}, ${count})">✏️ 수정</button>
+        </div>
+      `;
+    }
+
+    // 드롭다운에서 목표를 바꾸면 해당 카드의 상세만 교체
+    function switchStudentGoal(cardId, index) {
+      const goals = teacherCardGoals[cardId];
+      if (!goals) return;
+      const g = goals[Number(index)];
+      if (!g) return;
+      document.getElementById(cardId + '-detail').innerHTML = renderGoalDetail(g);
+    }
+
+    // 목표를 누르면 추가 정보(학년군·영역·덕목·상태·날짜) 펼치기/접기
+    function toggleGoalExtra(el) {
+      const detail = el.closest('.rr-detail');
+      if (!detail) return;
+      const extra = detail.querySelector('.goal-extra');
+      if (!extra) return;
+      const show = (extra.style.display === 'none' || !extra.style.display);
+      extra.style.display = show ? 'flex' : 'none';
+      el.classList.toggle('open', show);
+    }
+
+    function showTeacherLogin() {
+      document.getElementById('teacherLoginModal').style.display = 'flex';
+    }
+      function openEditGoalModal(rowIndex, text, targetCount, currentCount) {
+      editingGoalRowIndex = rowIndex;
+      editingGoalCurrentCount = currentCount;
+      document.getElementById('editGoalText').value = text;
+      document.getElementById('editGoalTargetCount').value = targetCount;
+      document.getElementById('editGoalCurrentCount').innerText = currentCount;
+      document.getElementById('editGoalModal').style.display = 'flex';
+    }
+
+    function handleEditGoalUpdate() {
+      const newText = document.getElementById('editGoalText').value.trim();
+      const newTarget = parseInt(document.getElementById('editGoalTargetCount').value);
+      
+      if (!newText) return showToast('목표 내용을 적어주세요! ✏️');
+      if (isNaN(newTarget) || newTarget < 3 || newTarget > 20) return showToast('목표 횟수는 3번에서 20번 사이로 정해요! ✏️');
+      if (newTarget < editingGoalCurrentCount) {
+        return showToast(`벌써 ${editingGoalCurrentCount}번 실천했어요! 목표는 그보다 크게 정해요 🌱`);
+      }
+
+      showLoading(true);
+      google.script.run
+        .withSuccessHandler(res => {
+          showLoading(false);
+          if (res.success) {
+            showToast('목표가 수정되었습니다! 🔥');
+            closeModals();
+            loadStudentDashboard(document.getElementById('welcomeMsg').innerText.split(' ')[0]);
+          }
+        })
+        .updateGoalInfo(editingGoalRowIndex, newText, newTarget);
+    }
+
+    // 미션 성공 소감 기록 처리
+    let pendingPracticeData = null;
+    function submitPracticeWithMemo() {
+      if (isSubmitting) return; // 중복 클릭 방지
+
+      const text = document.getElementById('practiceMemo').value.trim();
+
+      if (!selectedEffort) {
+        showToast("오늘 얼마나 열심히 했는지 먼저 골라요! 🌟");
+        return;
+      }
+
+      // 소감 = [노력 점수] + (선택) 한마디
+      const stars = '★'.repeat(selectedEffort) + '☆'.repeat(5 - selectedEffort);
+      const memo = `[오늘의 노력 ${stars} ${selectedEffort}/5]` + (text ? ' ' + text : '');
+
+      isSubmitting = true;
+      const saveBtn = document.getElementById('saveMemoBtn');
+      if (saveBtn) saveBtn.disabled = true;
+      const done = () => { isSubmitting = false; if (saveBtn) saveBtn.disabled = false; };
+
+      closeModals();
+      showLoading(true);
+
+      if (pendingPracticeData.type === 'individual') {
+        const rowIndex = pendingPracticeData.rowIndex;
+        google.script.run
+          .withSuccessHandler(res => {
+            showLoading(false); done();
+            if (!res || !res.success) {
+              showToast((res && res.message) || '저장하지 못했어요. 다시 시도해 주세요.');
+              return;
+            }
+            // 낙관적 갱신: 서버 재요청 없이 화면 즉시 반영 (속도 향상)
+            applyIndividualPractice(rowIndex, res.count, res.status);
+            if (res.status === '성공') {
+              showSuccessModal(pendingPracticeData.virtue, res.count);
+            } else if (!res.duplicated) {
+              const msg = encouragements[Math.floor(Math.random() * encouragements.length)];
+              showToast(msg);
+            }
+          })
+          .withFailureHandler(err => {
+            showLoading(false); done();
+            showToast('저장에 실패했어요. 잠시 후 다시 시도해 주세요.');
+          })
+          .toggleGoalPractice(rowIndex, true, memo);
+      } else {
+        const goalId = pendingPracticeData.goalId;
+        google.script.run
+          .withSuccessHandler(res => {
+            showLoading(false); done();
+            if (!res || !res.success) {
+              showToast((res && res.message) || '지금은 기록할 수 없어요.');
+              return;
+            }
+            // 낙관적 갱신: 학급 목표 카드 즉시 반영
+            applyCommonPractice(goalId, !!res.duplicated);
+            if (!res.duplicated) showToast("학급 목표 실천! 우리 반 모두 파이팅! 🔥");
+          })
+          .withFailureHandler(err => {
+            showLoading(false); done();
+            showToast('저장에 실패했어요. 잠시 후 다시 시도해 주세요.');
+          })
+          .toggleCommonGoalPractice(currentStudentId, goalId, true, memo);
+      }
+    }
+
+    // 개인 목표 캐시 갱신 후 즉시 다시 그리기
+    function applyIndividualPractice(rowIndex, newCount, newStatus) {
+      if (!studentDataCache || !studentDataCache.goals) {
+        loadStudentDashboard(document.getElementById('welcomeMsg').innerText.split(' ')[0]);
+        return;
+      }
+      const g = studentDataCache.goals.find(x => Number(x._row) === Number(rowIndex));
+      if (g) {
+        g['실천횟수'] = newCount;
+        g['상태'] = newStatus;
+        g['최종실천일'] = todayKrClient();
+      }
+      renderMyGoals(studentDataCache.goals);
+      renderSuccessGallery(studentDataCache.goals);
+    }
+
+    // 학급 목표 캐시 갱신 후 즉시 다시 그리기
+    function applyCommonPractice(goalId, duplicated) {
+      if (!studentDataCache || !studentDataCache.commonGoals) {
+        loadStudentDashboard(document.getElementById('welcomeMsg').innerText.split(' ')[0]);
+        return;
+      }
+      const g = studentDataCache.commonGoals.find(x => String(x.goalId) === String(goalId));
+      let justFinished = false;
+      if (g && !duplicated) {
+        g.count = (Number(g.count) || 0) + 1;
+        g.lastDate = todayKrClient();
+        justFinished = g.count >= (Number(g.targetCount) || 10);
+      } else if (g && duplicated) {
+        g.lastDate = todayKrClient();
+      }
+      renderCommonGoals(studentDataCache.commonGoals);
+      renderSuccessGallery(studentDataCache.goals || []); // 학급 완주 카드 반영
+
+      // 마지막 칸을 채우는 순간: 우리 반 완주 축하!
+      if (justFinished) {
+        launchConfetti();
+        showToast('우리 반 학급 목표 완주! 모두 정말 멋져요! 🎉🚢');
+      }
+    }
+
+    let editingGoalRowIndex = null;
+    let editingGoalCurrentCount = 0;
+</script>
+</body>
+
+</html>
