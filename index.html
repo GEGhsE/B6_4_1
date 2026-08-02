@@ -1921,6 +1921,7 @@
         <div class="input-group">
           <label>PIN 번호</label>
           <input type="password" id="teacherPin" placeholder="기본: 1234">
+<div id="demo-pw-hint" style="display:none; margin-top:8px; font-size:12.5px; color:#8a6d1a; background:#fff7e0; border:1px solid #f0dca0; border-radius:8px; padding:8px 10px; line-height:1.5;">💡 웹앱 초기 학생 비밀번호는 1111, 교수자 비밀번호는 1234로 설정되어 있습니다.</div>
         </div>
         <button class="btn" onclick="handleTeacherLogin()">관리자 입장</button>
         <button class="btn btn-secondary" onclick="closeModals()">닫기</button>
@@ -4144,6 +4145,59 @@
 
     let editingGoalRowIndex = null;
     let editingGoalCurrentCount = 0;
+</script>
+<script>
+/* 체험 모드 안내 배너 (전 앱 일관) */
+(function () {
+  function isDemo() {
+    try {
+      if (/[#&]c=/.test(location.hash || '')) return false;
+      for (var j = 0; j < localStorage.length; j++) {
+        var k = localStorage.key(j) || '';
+        if (/exec|gasurl|serverurl|sheet_api|gas_exec|appserverurl|endpoint/i.test(k) && localStorage.getItem(k)) return false;
+      }
+      return true;
+    } catch (e) { return true; }
+  }
+  function show() {
+    if (document.getElementById('__demoBar')) return;
+    if (!isDemo()) return;
+    var bar = document.createElement('div');
+    bar.id = '__demoBar';
+    bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:2147483000;background:#1f2937;color:#fff;font-size:13px;line-height:1.45;padding:9px 38px calc(9px + env(safe-area-inset-bottom)) 14px;text-align:center;font-family:sans-serif;box-shadow:0 -2px 10px rgba(0,0,0,0.25);';
+    bar.innerHTML = '체험 모드예요 · 활동 기록은 이 기기에만 저장돼요(이어하기 가능). 선생님이 구글 시트를 연결하면 시트에 저장됩니다.';
+    var x = document.createElement('button');
+    x.type = 'button'; x.setAttribute('aria-label', '닫기'); x.textContent = '\u2715';
+    x.style.cssText = 'position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:#fff;font-size:16px;line-height:1;cursor:pointer;padding:6px;';
+    x.onclick = function () { document.body.classList.remove('has-demo-bar'); try { bar.remove(); } catch (e) { bar.style.display = 'none'; } };
+    bar.appendChild(x);
+    document.body.appendChild(bar);
+    document.body.classList.add('has-demo-bar');
+  }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', show); } else { show(); }
+})();
+</script>
+
+<script>
+(function () {
+  function isDemoLS() {
+    try {
+      if (/[#&]c=/.test(location.hash || '')) return false;
+      for (var j = 0; j < localStorage.length; j++) {
+        var k = localStorage.key(j) || '';
+        if (/exec|gasurl|serverurl|sheet_api|gas_exec|appserverurl|endpoint/i.test(k) && localStorage.getItem(k)) return false;
+      }
+      return true;
+    } catch (e) { return true; }
+  }
+  function show() {
+    if (!isDemoLS()) return;
+    var el = document.getElementById('demo-pw-hint');
+    if (el) el.style.display = 'block';
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(show, 400); });
+  else setTimeout(show, 400);
+})();
 </script>
 </body>
 
